@@ -1,1 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Art Shed — Instagram Campaign</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --clay: #C17A56; --sage: #7A8C6E; --cream: #F5EFE6;
+  --bark: #3D2B1F; --linen: #EDE5D8; --moss: #4A5940;
+  --terracotta: #B85C3C; --gold: #C4A86A;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bark);color:var(--cream);min-height:100vh;}
+header{background:var(--bark);border-bottom:1px solid rgba(245,239,230,0.1);padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--cream);}
+.logo span{color:var(--clay);font-style:italic;}
+.live-badge{display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;color:#6FCF97;background:rgba(111,207,151,0.1);border:1px solid rgba(111,207,151,0.3);padding:0.35rem 0.8rem;border-radius:999px;}
+.live-dot{width:6px;height:6px;background:#6FCF97;border-radius:50%;animation:pulse 1.8s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.container{max-width:1100px;margin:0 auto;padding:1.5rem 2rem;}
+h1{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:400;line-height:1.2;color:var(--cream);margin-bottom:0.3rem;}
+h1 em{color:var(--clay);font-style:italic;}
+.subtitle{color:rgba(245,239,230,0.55);font-size:0.875rem;font-weight:300;margin-bottom:2rem;}
+
+/* TABS */
+.tabs{display:flex;gap:0.3rem;border-bottom:1px solid rgba(245,239,230,0.1);margin-bottom:1.8rem;flex-wrap:wrap;}
+.tab{padding:0.55rem 1rem;font-size:0.82rem;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;background:none;color:rgba(245,239,230,0.45);border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;}
+.tab:hover{color:var(--cream);}
+.tab.active{color:var(--clay);border-bottom-color:var(--clay);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+/* CARDS */
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1.5rem;}
+.card{background:rgba(245,239,230,0.05);border:1px solid rgba(245,239,230,0.1);border-radius:12px;padding:1.3rem;}
+.card h3{font-family:'Playfair Display',serif;font-size:0.95rem;color:var(--clay);margin-bottom:0.6rem;font-weight:400;}
+.card p{font-size:0.82rem;color:rgba(245,239,230,0.65);line-height:1.6;}
+.pill-list{display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.5rem;}
+.pill{background:rgba(193,122,86,0.15);border:1px solid rgba(193,122,86,0.3);color:var(--clay);font-size:0.7rem;padding:0.18rem 0.55rem;border-radius:999px;}
+.pill.sage{background:rgba(122,140,110,0.15);border-color:rgba(122,140,110,0.3);color:var(--sage);}
+.pill.gold{background:rgba(196,168,106,0.15);border-color:rgba(196,168,106,0.3);color:var(--gold);}
+
+/* SECTION TITLE */
+.sec-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:400;color:var(--cream);margin-bottom:0.8rem;}
+.sec-title em{color:var(--clay);font-style:italic;}
+
+/* WEEK SCHEDULE TABLE */
+.sched-table{background:rgba(245,239,230,0.04);border:1px solid rgba(245,239,230,0.08);border-radius:12px;overflow:hidden;margin-bottom:1.5rem;}
+.sched-row{display:grid;grid-template-columns:90px 90px 1fr 100px;gap:0.8rem;align-items:center;padding:0.65rem 1rem;border-bottom:1px solid rgba(245,239,230,0.05);font-size:0.8rem;}
+.sched-row:last-child{border-bottom:none;}
+.sched-row.hdr{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;color:rgba(245,239,230,0.3);border-bottom-color:rgba(245,239,230,0.1);}
+.sched-row:hover:not(.hdr){background:rgba(245,239,230,0.03);}
+
+/* BADGES */
+.badge{font-size:0.65rem;padding:0.15rem 0.5rem;border-radius:999px;text-transform:uppercase;letter-spacing:0.06em;font-weight:500;display:inline-block;}
+.badge-feed{background:rgba(193,122,86,0.2);color:var(--clay);}
+.badge-story{background:rgba(122,140,110,0.2);color:var(--sage);}
+.badge-reel{background:rgba(196,168,106,0.2);color:var(--gold);}
+
+/* CALENDAR */
+.cal-wrap{margin-bottom:1.8rem;}
+.cal-month-label{font-family:'Playfair Display',serif;font-size:0.95rem;color:var(--clay);margin-bottom:0.6rem;}
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;}
+.cal-day-lbl{text-align:center;font-size:0.62rem;color:rgba(245,239,230,0.3);text-transform:uppercase;letter-spacing:0.07em;padding:0.2rem;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.cal-cell{aspect-ratio:1;background:rgba(245,239,230,0.03);border:1px solid rgba(245,239,230,0.07);border-radius:6px;padding:3px;display:flex;flex-direction:column;justify-content:space-between;min-height:52px;transition:all 0.15s;}
+.cal-cell.past{opacity:0.4;}
+.cal-cell.today{border-color:var(--clay)!important;background:rgba(193,122,86,0.1)!important;}
+.cal-cell.has-post{background:rgba(193,122,86,0.07);border-color:rgba(193,122,86,0.2);cursor:pointer;}
+.cal-cell.has-post:hover{background:rgba(193,122,86,0.14);border-color:rgba(193,122,86,0.45);transform:scale(1.03);}
+.cal-cell.is-story{background:rgba(122,140,110,0.07);border-color:rgba(122,140,110,0.2);}
+.cal-cell.is-story:hover{background:rgba(122,140,110,0.14);}
+.cal-d{font-size:0.6rem;color:rgba(245,239,230,0.35);}
+.cal-t{font-size:0.55rem;text-transform:uppercase;letter-spacing:0.04em;font-weight:500;}
+.cal-t.feed{color:var(--clay);}
+.cal-t.story{color:var(--sage);}
+.cal-t.reel{color:var(--gold);}
+
+/* POSTS GRID */
+.posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.2rem;}
+.post-card{background:rgba(245,239,230,0.04);border:1px solid rgba(245,239,230,0.09);border-radius:12px;overflow:hidden;transition:all 0.2s;cursor:pointer;}
+.post-card:hover{border-color:rgba(193,122,86,0.35);transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,0,0,0.3);}
+.post-thumb{aspect-ratio:1;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.post-thumb img{width:100%;height:100%;object-fit:cover;}
+.post-thumb .no-img{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.8rem;opacity:0.18;}
+.post-thumb-overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0.8rem;background:linear-gradient(transparent 40%,rgba(0,0,0,0.55));}
+.post-thumb-headline{font-family:'Playfair Display',serif;font-size:0.95rem;font-style:italic;color:white;text-shadow:0 1px 3px rgba(0,0,0,0.5);line-height:1.3;}
+.post-body{padding:0.9rem;}
+.post-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;}
+.post-wk{font-size:0.65rem;color:rgba(245,239,230,0.35);text-transform:uppercase;letter-spacing:0.07em;}
+.post-title{font-family:'Playfair Display',serif;font-size:0.9rem;color:var(--cream);margin-bottom:0.35rem;line-height:1.3;}
+.post-caption-preview{font-size:0.75rem;color:rgba(245,239,230,0.55);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* IMAGE LIBRARY */
+.lib-toolbar{display:flex;align-items:center;gap:0.8rem;margin-bottom:1.2rem;flex-wrap:wrap;}
+.lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0.8rem;}
+.lib-img-card{border:2px solid rgba(245,239,230,0.1);border-radius:10px;overflow:hidden;cursor:pointer;transition:all 0.15s;position:relative;}
+.lib-img-card:hover{border-color:rgba(193,122,86,0.5);}
+.lib-img-card.selected{border-color:var(--clay);box-shadow:0 0 0 2px rgba(193,122,86,0.3);}
+.lib-img-card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;}
+.lib-img-meta{padding:0.45rem 0.6rem;background:rgba(0,0,0,0.3);}
+.lib-img-name{font-size:0.68rem;color:rgba(245,239,230,0.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lib-img-tag{font-size:0.6rem;color:var(--sage);}
+.lib-select-tick{position:absolute;top:6px;right:6px;width:20px;height:20px;background:var(--clay);border-radius:50%;display:none;align-items:center;justify-content:center;font-size:0.65rem;color:white;}
+.lib-img-card.selected .lib-select-tick{display:flex;}
+.lib-empty{grid-column:1/-1;text-align:center;padding:3rem 1rem;color:rgba(245,239,230,0.3);font-size:0.85rem;}
+.drop-zone{border:2px dashed rgba(245,239,230,0.2);border-radius:12px;padding:2.5rem;text-align:center;transition:all 0.2s;cursor:pointer;margin-bottom:1.2rem;}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--clay);background:rgba(193,122,86,0.05);}
+.drop-zone p{font-size:0.85rem;color:rgba(245,239,230,0.5);margin-top:0.5rem;}
+.drop-zone .dz-icon{font-size:2rem;opacity:0.3;}
+.tag-select{background:rgba(245,239,230,0.06);border:1px solid rgba(245,239,230,0.12);border-radius:8px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:0.8rem;padding:0.45rem 0.7rem;outline:none;}
+.tag-select:focus{border-color:var(--clay);}
+
+/* STORIES */
+.story-section{margin-bottom:2rem;}
+.story-sequence{display:flex;gap:0.8rem;overflow-x:auto;padding-bottom:0.5rem;scrollbar-width:thin;scrollbar-color:rgba(193,122,86,0.3) transparent;}
+.story-frame{min-width:180px;max-width:180px;aspect-ratio:9/16;background:rgba(245,239,230,0.05);border:1px solid rgba(245,239,230,0.1);border-radius:14px;padding:1rem;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:all 0.2s;flex-shrink:0;}
+.story-frame:hover{border-color:rgba(122,140,110,0.5);background:rgba(122,140,110,0.07);}
+.story-frame-num{font-size:0.65rem;color:var(--sage);text-transform:uppercase;letter-spacing:0.1em;}
+.story-frame-type{font-size:0.7rem;font-weight:500;color:var(--sage);margin-bottom:0.3rem;}
+.story-frame-title{font-family:'Playfair Display',serif;font-size:0.85rem;color:var(--cream);line-height:1.3;margin-bottom:0.4rem;}
+.story-frame-hint{font-size:0.68rem;color:rgba(245,239,230,0.4);line-height:1.4;}
+.story-week-label{font-family:'Playfair Display',serif;font-size:0.9rem;color:var(--clay);margin-bottom:0.6rem;font-style:italic;}
+.ugc-section{background:rgba(122,140,110,0.06);border:1px solid rgba(122,140,110,0.15);border-radius:12px;padding:1.3rem;margin-bottom:1.5rem;}
+.ugc-section h3{font-family:'Playfair Display',serif;font-size:0.95rem;color:var(--sage);margin-bottom:0.5rem;font-weight:400;}
+.ugc-section p{font-size:0.82rem;color:rgba(245,239,230,0.6);line-height:1.6;}
+
+/* GENERATOR */
+.gen-panel{background:rgba(245,239,230,0.04);border:1px solid rgba(245,239,230,0.09);border-radius:12px;padding:1.5rem;margin-bottom:1.2rem;}
+.gen-panel h3{font-family:'Playfair Display',serif;font-size:1.1rem;margin-bottom:0.3rem;font-weight:400;color:var(--cream);}
+.gen-panel p{font-size:0.82rem;color:rgba(245,239,230,0.55);margin-bottom:1rem;line-height:1.6;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:0.8rem;}
+label{font-size:0.7rem;color:rgba(245,239,230,0.45);display:block;margin-bottom:0.25rem;text-transform:uppercase;letter-spacing:0.06em;}
+select,input,textarea{width:100%;background:rgba(245,239,230,0.06);border:1px solid rgba(245,239,230,0.11);border-radius:8px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:0.82rem;padding:0.55rem 0.75rem;outline:none;transition:border-color 0.2s;}
+select:focus,input:focus,textarea:focus{border-color:var(--clay);}
+select option{background:#2A2018;}
+textarea{resize:vertical;min-height:70px;}
+.img-selector-strip{display:flex;gap:0.5rem;overflow-x:auto;padding:0.5rem 0;scrollbar-width:thin;}
+.img-sel-thumb{width:56px;height:56px;border-radius:8px;border:2px solid rgba(245,239,230,0.1);cursor:pointer;overflow:hidden;flex-shrink:0;transition:all 0.15s;}
+.img-sel-thumb img{width:100%;height:100%;object-fit:cover;}
+.img-sel-thumb:hover{border-color:rgba(193,122,86,0.4);}
+.img-sel-thumb.selected{border-color:var(--clay);}
+.img-sel-empty{font-size:0.75rem;color:rgba(245,239,230,0.3);padding:0.5rem;align-self:center;}
+
+/* BUTTONS */
+.btn-primary{background:var(--clay);border:none;color:white;font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;padding:0.65rem 1.6rem;border-radius:8px;cursor:pointer;transition:all 0.2s;}
+.btn-primary:hover{background:var(--terracotta);}
+.btn-primary:disabled{opacity:0.45;cursor:not-allowed;}
+.btn-ghost{background:rgba(193,122,86,0.12);border:1px solid rgba(193,122,86,0.25);color:var(--clay);font-size:0.75rem;padding:0.35rem 0.85rem;border-radius:7px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.15s;}
+.btn-ghost:hover{background:rgba(193,122,86,0.22);}
+.btn-sm{font-size:0.72rem;padding:0.28rem 0.7rem;border-radius:6px;}
+.output-box{background:rgba(245,239,230,0.05);border:1px solid rgba(245,239,230,0.09);border-radius:10px;padding:1.1rem;font-size:0.82rem;color:rgba(245,239,230,0.82);line-height:1.7;white-space:pre-wrap;margin-top:0.8rem;min-height:50px;}
+.loading-dots::after{content:'';animation:dots 1.2s steps(4) infinite;}
+@keyframes dots{0%,25%{content:'';}50%{content:'.';}75%{content:'..';}100%{content:'...'}}
+
+/* HASHTAGS */
+.ht-grid{display:flex;flex-wrap:wrap;gap:0.4rem;}
+.ht-chip{background:rgba(245,239,230,0.05);border:1px solid rgba(245,239,230,0.1);border-radius:999px;padding:0.28rem 0.75rem;font-size:0.75rem;color:var(--sage);cursor:pointer;transition:all 0.15s;user-select:none;}
+.ht-chip:hover{background:rgba(122,140,110,0.15);border-color:var(--sage);}
+.ht-chip.selected{background:rgba(122,140,110,0.2);border-color:var(--sage);color:var(--cream);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:200;align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;}
+.modal{background:#271c13;border:1px solid rgba(245,239,230,0.13);border-radius:16px;max-width:660px;width:100%;max-height:92vh;overflow-y:auto;padding:1.8rem;animation:slideUp 0.22s ease;}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-hdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.3rem;}
+.modal-close{background:none;border:none;color:rgba(245,239,230,0.4);font-size:1.3rem;cursor:pointer;line-height:1;}
+.modal-close:hover{color:var(--cream);}
+.modal h2{font-family:'Playfair Display',serif;font-size:1.3rem;color:var(--cream);font-weight:400;}
+.modal-sec{margin-bottom:1.3rem;}
+.modal-lbl{font-size:0.68rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--clay);margin-bottom:0.4rem;font-weight:500;}
+.modal-txt{font-size:0.82rem;color:rgba(245,239,230,0.8);line-height:1.7;white-space:pre-wrap;}
+.visual-note{background:rgba(122,140,110,0.09);border:1px solid rgba(122,140,110,0.18);border-radius:8px;padding:0.75rem 0.9rem;font-size:0.78rem;color:rgba(245,239,230,0.65);line-height:1.6;}
+.modal-img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:0.5rem;margin-bottom:0.6rem;}
+.modal-img-thumb{aspect-ratio:1;border-radius:7px;overflow:hidden;border:2px solid rgba(245,239,230,0.1);cursor:pointer;transition:all 0.15s;}
+.modal-img-thumb:hover{border-color:var(--clay);}
+.modal-img-thumb img{width:100%;height:100%;object-fit:cover;}
+.modal-img-thumb.assigned{border-color:var(--clay);}
+
+@media(max-width:640px){.form-row{grid-template-columns:1fr;}.sched-row{grid-template-columns:70px 70px 1fr;}.sched-row .goal{display:none;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">The Art <span>Shed</span></div>
+  <div class="live-badge"><div class="live-dot"></div>Open from today</div>
+</header>
+
+<div class="container">
+  <h1>Instagram Campaign<br><em>Live &amp; Running</em></h1>
+  <p class="subtitle">@theartshed_berkhamsted · Park Street, Berkhamsted · Open 1 June 2026</p>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="strategy">Strategy</button>
+    <button class="tab" data-tab="calendar">Calendar</button>
+    <button class="tab" data-tab="posts">Post Library</button>
+    <button class="tab" data-tab="images">Image Library</button>
+    <button class="tab" data-tab="stories">Stories Prompts</button>
+    <button class="tab" data-tab="generator">AI Generator</button>
+    <button class="tab" data-tab="hashtags">Hashtag Bank</button>
+  </div>
+
+  <!-- ===== STRATEGY ===== -->
+  <div id="tab-strategy" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card"><h3>You're live — now what?</h3><p>The campaign switches from building anticipation to building community. Every post from today serves one of two goals: fill the next available session, or make someone feel like this place is for them. Both matter equally.</p></div>
+      <div class="card"><h3>Brand voice</h3><p>Warm, honest, a little wry. Never preachy. Accessibility woven in as lived practice, not a statement. Sounds like a brilliant friend who makes things and wants you to join in.</p><div class="pill-list"><span class="pill">Warm</span><span class="pill">Unpretentious</span><span class="pill">Honest</span><span class="pill sage">Inclusive</span><span class="pill sage">Community-first</span></div></div>
+      <div class="card"><h3>Content pillars</h3><p>Four rotating themes keep the feed purposeful without feeling like a schedule.</p><div class="pill-list"><span class="pill">Make Something</span><span class="pill">Meet Someone</span><span class="pill sage">Belong Here</span><span class="pill sage">Open Doors</span></div></div>
+      <div class="card"><h3>Posting cadence</h3><p>4 feed posts per week + 3 Stories. Sustainable with a phone and 30 minutes. June is intensive — 5 posts/week — to seed the algorithm and build early momentum.</p></div>
+      <div class="card"><h3>Concession places</h3><p>Weave the subsidised model into organic content every 3 weeks. Not charity. Just quiet, confident values. "Cost shouldn't be the reason you don't come." Full stop.</p></div>
+      <div class="card"><h3>UGC strategy</h3><p>Every participant is invited (never pressured) to share. Each session ends with a Stories prompt card. Their content is your best content — real people, real work, real place.</p></div>
+    </div>
+
+    <div class="sec-title">Weekly <em>posting rhythm</em></div>
+    <div class="sched-table">
+      <div class="sched-row hdr"><span>Day</span><span>Format</span><span>Content focus</span><span class="goal">Goal</span></div>
+      <div class="sched-row"><span>Monday</span><span><span class="badge badge-feed">Feed</span></span><span>Make Something — workshop spotlight, process image, finished work</span><span class="goal">Bookings</span></div>
+      <div class="sched-row"><span>Tuesday</span><span><span class="badge badge-story">Story</span></span><span>Behind the scenes, polls, quick Q&amp;A, booking nudge</span><span class="goal">Engagement</span></div>
+      <div class="sched-row"><span>Thursday</span><span><span class="badge badge-feed">Feed</span></span><span>Belong Here — community moment, values, student work</span><span class="goal">Trust</span></div>
+      <div class="sched-row"><span>Friday</span><span><span class="badge badge-reel">Reel</span></span><span>Open Doors — accessibility, concessions, first-timer welcome</span><span class="goal">Reach</span></div>
+      <div class="sched-row"><span>Saturday</span><span><span class="badge badge-feed">Feed</span></span><span>Meet Someone — instructor spotlight or student moment</span><span class="goal">Connection</span></div>
+      <div class="sched-row"><span>Sat/Sun</span><span><span class="badge badge-story">Story</span></span><span>Weekend session reminder + booking link sticker</span><span class="goal">Conversion</span></div>
+    </div>
+  </div>
+
+  <!-- ===== CALENDAR ===== -->
+  <div id="tab-calendar" class="tab-panel">
+    <p style="font-size:0.8rem;color:rgba(245,239,230,0.45);margin-bottom:1.2rem;">Today is highlighted. Orange = feed · Green = Story · Gold = Reel. Click any post day to view content.</p>
+    <div class="cal-wrap">
+      <div class="cal-month-label">June 2026 — Launch month</div>
+      <div class="cal-header"><div class="cal-day-lbl">Mon</div><div class="cal-day-lbl">Tue</div><div class="cal-day-lbl">Wed</div><div class="cal-day-lbl">Thu</div><div class="cal-day-lbl">Fri</div><div class="cal-day-lbl">Sat</div><div class="cal-day-lbl">Sun</div></div>
+      <div class="cal-grid" id="june-grid"></div>
+    </div>
+    <div class="cal-wrap">
+      <div class="cal-month-label">July 2026 — Momentum</div>
+      <div class="cal-header"><div class="cal-day-lbl">Mon</div><div class="cal-day-lbl">Tue</div><div class="cal-day-lbl">Wed</div><div class="cal-day-lbl">Thu</div><div class="cal-day-lbl">Fri</div><div class="cal-day-lbl">Sat</div><div class="cal-day-lbl">Sun</div></div>
+      <div class="cal-grid" id="july-grid"></div>
+    </div>
+  </div>
+
+  <!-- ===== POSTS ===== -->
+  <div id="tab-posts" class="tab-panel">
+    <p style="font-size:0.8rem;color:rgba(245,239,230,0.45);margin-bottom:1.2rem;">Tap any post to view the full caption, assign images from your library, and copy everything ready to schedule.</p>
+    <div class="posts-grid" id="posts-grid"></div>
+  </div>
+
+  <!-- ===== IMAGE LIBRARY ===== -->
+  <div id="tab-images" class="tab-panel">
+    <p style="font-size:0.8rem;color:rgba(245,239,230,0.45);margin-bottom:1rem;">Upload your photos here. Tag each one so the AI Generator and Post Library can suggest the right image for each post. Images are stored in your browser and persist between sessions.</p>
+
+    <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()">
+      <div class="dz-icon">📷</div>
+      <p>Tap to upload photos, or drag and drop them here</p>
+      <p style="font-size:0.72rem;margin-top:0.3rem;color:rgba(245,239,230,0.3)">JPG, PNG, WebP · Multiple files supported</p>
+    </div>
+    <input type="file" id="file-input" multiple accept="image/*" style="display:none" onchange="handleFileUpload(event)">
+
+    <div class="lib-toolbar">
+      <select class="tag-select" id="filter-tag" onchange="renderLibrary()">
+        <option value="">All images</option>
+        <option>Clay &amp; ceramics</option>
+        <option>Botanical painting</option>
+        <option>Lino printing</option>
+        <option>Charcoal drawing</option>
+        <option>Kids workshop</option>
+        <option>Bird feeders</option>
+        <option>Studio space</option>
+        <option>People &amp; community</option>
+        <option>Instructor</option>
+        <option>Finished work</option>
+        <option>Behind the scenes</option>
+        <option>Opening day</option>
+      </select>
+      <button class="btn-ghost btn-sm" onclick="deleteSelected()" id="del-btn" style="display:none">Delete selected</button>
+      <span id="lib-count" style="font-size:0.75rem;color:rgba(245,239,230,0.35);margin-left:auto;"></span>
+    </div>
+    <div class="lib-grid" id="lib-grid"></div>
+  </div>
+
+  <!-- ===== STORIES ===== -->
+  <div id="tab-stories" class="tab-panel">
+
+    <div class="ugc-section">
+      <h3>UGC prompt cards — end of every session</h3>
+      <p>At the end of each workshop, instructors share this prompt (printed card or shown on screen). Keeps it low-pressure — never an ask, always an invitation. The best Instagram content comes from the people in the room.</p>
+      <div style="margin-top:1rem;background:rgba(245,239,230,0.05);border:1px solid rgba(245,239,230,0.1);border-radius:10px;padding:1.2rem;">
+        <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1rem;color:var(--cream);line-height:1.6;margin-bottom:0.6rem;">"If you want to share what you made today, we'd love to see it.<br>Tag us: <strong style="color:var(--clay)">@theartshed_berkhamsted</strong>"</p>
+        <p style="font-size:0.78rem;color:rgba(245,239,230,0.45);">No pressure. No obligation. Just an open door.</p>
+      </div>
+    </div>
+
+    <div class="story-section">
+      <div class="sec-title">Week 1 — <em>Opening week</em> (1–7 June)</div>
+      <div class="story-week-label">Daily Stories sequence</div>
+      <div class="story-sequence" id="stories-w1"></div>
+    </div>
+
+    <div class="story-section">
+      <div class="sec-title">Week 2 — <em>Building community</em> (8–14 June)</div>
+      <div class="story-sequence" id="stories-w2"></div>
+    </div>
+
+    <div class="story-section">
+      <div class="sec-title">Week 3 — <em>Social proof</em> (15–21 June)</div>
+      <div class="story-sequence" id="stories-w3"></div>
+    </div>
+
+    <div class="story-section">
+      <div class="sec-title">Evergreen Stories — <em>use any week</em></div>
+      <div class="story-sequence" id="stories-evergreen"></div>
+    </div>
+  </div>
+
+  <!-- ===== GENERATOR ===== -->
+  <div id="tab-generator" class="tab-panel">
+    <div class="gen-panel">
+      <h3>Generate a new post</h3>
+      <p>Pick your options, optionally attach an image from your library, and get a ready-to-post caption in The Art Shed's voice.</p>
+      <div class="form-row">
+        <div><label>Post type</label>
+          <select id="gen-type"><option>Feed post</option><option>Story caption</option><option>Reel hook</option></select></div>
+        <div><label>Content pillar</label>
+          <select id="gen-pillar"><option>Make Something</option><option>Meet Someone</option><option>Belong Here</option><option>Open Doors</option></select></div>
+      </div>
+      <div style="margin-bottom:0.8rem;">
+        <label>Workshop / topic</label>
+        <select id="gen-workshop">
+          <option value="">General / The Art Shed</option>
+          <option>Squeeze the Day – Botanical Painting with Amelia</option>
+          <option>Clay Dishes – Hand Building with Michelle</option>
+          <option>From the Beginning – Six Week Clay Course with Jane</option>
+          <option>Wild Things – Kids Clay with Jo</option>
+          <option>Drawn In – Charcoal Drawing with Maud</option>
+          <option>Garden Friends – Clay Bird Feeders with Michelle</option>
+          <option>Make Your Mark – Lino Printing with Amelia</option>
+          <option>Open Studio</option>
+          <option>Studio Hire</option>
+        </select>
+      </div>
+      <div style="margin-bottom:0.8rem;">
+        <label>Select image from library (optional)</label>
+        <div class="img-selector-strip" id="gen-img-strip">
+          <span class="img-sel-empty">Upload images to your library first</span>
+        </div>
+      </div>
+      <div style="margin-bottom:1rem;">
+        <label>Extra notes or angle</label>
+        <textarea id="gen-notes" placeholder="e.g. today was the first session, mention concession places, student's first time with clay..."></textarea>
+      </div>
+      <button class="btn-primary" id="gen-btn" onclick="generatePost()">Generate caption</button>
+      <div id="gen-output" class="output-box" style="display:none;"></div>
+      <button id="copy-gen" class="btn-ghost" style="display:none;margin-top:0.5rem;" onclick="copyGenerated()">Copy to clipboard</button>
+    </div>
+  </div>
+
+  <!-- ===== HASHTAGS ===== -->
+  <div id="tab-hashtags" class="tab-panel">
+    <p style="font-size:0.8rem;color:rgba(245,239,230,0.45);margin-bottom:1.2rem;">Select 10–15 tags per post. Mix brand, location, and craft tags. Click to select, then copy the set.</p>
+    <div style="margin-bottom:1.2rem;"><p class="sec-title">Brand <em>tags</em></p><div class="ht-grid" id="ht-brand"></div></div>
+    <div style="margin-bottom:1.2rem;"><p class="sec-title">Location &amp; <em>community</em></p><div class="ht-grid" id="ht-location"></div></div>
+    <div style="margin-bottom:1.2rem;"><p class="sec-title">Workshop &amp; <em>craft</em></p><div class="ht-grid" id="ht-craft"></div></div>
+    <div style="margin-bottom:1.2rem;"><p class="sec-title">Values &amp; <em>accessibility</em></p><div class="ht-grid" id="ht-values"></div></div>
+    <div style="display:flex;gap:0.8rem;align-items:center;flex-wrap:wrap;margin-top:1rem;">
+      <button class="btn-primary" onclick="copyHashtags(this)">Copy selected</button>
+      <button class="btn-ghost btn-sm" onclick="clearHashtags()">Clear</button>
+      <span id="ht-count" style="font-size:0.78rem;color:rgba(245,239,230,0.35);">0 selected</span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h2 id="modal-title"></h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ===================== DATA =====================
+const TODAY = new Date(2026,5,1); // June 1 2026
+
+const POSTS = [
+  { week:"Week 1", date:"1 Jun", type:"feed", pillar:"Belong Here", emoji:"🎉", bg:"#4A3020",
+    headline:"We're open. Come in.",
+    title:"Opening day — we're here",
+    caption:`We're open.\n\nThe Art Shed is now open on Park Street, Berkhamsted — and if you've been watching from the sidelines wondering if it's really for you, the answer is yes.\n\nWe've built a space where you can turn up as you are, try something new, and find your people along the way. No experience needed for anything we offer. No judgement. Just making.\n\nFull workshop schedule is live at theartshed.org.uk\n\nCome and see us. 🏺`,
+    visual:"Warm opening day image of the studio — people at the bench, clay on hands, smiles. Real and joyful. Not staged.",
+    hashtags:"#theartshed #berkhamsted #weareopen #communityart #creativespace #berkhamstedcommunity #handmade #artforeveryone #openday #berkhamstedlife",
+    tags:["Opening day","Studio space","People & community"] },
+
+  { week:"Week 1", date:"2 Jun", type:"story", pillar:"Make Something", emoji:"📖", bg:"#2A3520",
+    headline:"Today's session: From the Beginning",
+    title:"Session day Story — From the Beginning",
+    caption:`[Story slide 1] 🏺 We have our first From the Beginning cohort in the studio today. Jane is ready. The clay is ready. Are you on the waiting list for the next one?\n\n[Story slide 2] Six weeks. Six people. One complete beginner course. Starting from thumb pots and ending with glazed, fired work to take home.\n\n[Story slide 3] Next cohort booking open — link in bio.`,
+    visual:"Boomerang or short video clip of clay being wedged on the bench. Warm, slightly chaotic energy.",
+    hashtags:"N/A — Stories",
+    tags:["Clay & ceramics","Behind the scenes"] },
+
+  { week:"Week 1", date:"4 Jun", type:"feed", pillar:"Make Something",
+    emoji:"🌿", bg:"#2A3520",
+    headline:"Squeeze the Day — botanical painting",
+    title:"Squeeze the Day with Amelia",
+    caption:`Tonight Amelia's running Squeeze the Day — botanical painting on wooden boards, no experience needed, a glass of something fizzy strongly encouraged.\n\nIn two hours, complete beginners leave with a bold, beautiful piece of wall art they painted themselves. Every time.\n\nAmelia makes it feel like the most natural thing in the world. That's the point.\n\n£50 per person. Concession places at £25 — just drop us a message.\n\nNext date booking now — link in bio. 🌿`,
+    visual:"Botanical painting close-up on wooden board, lemon or orange subject, warm natural light. Pair with a shot of Amelia at the bench if available.",
+    hashtags:"#botanicalart #beginnerpainting #berkhamsted #artshed #workshopberkhamsted #paintingforbeginners #botanicalpainting #creativeberkhamsted",
+    tags:["Botanical painting","Finished work","Instructor"] },
+
+  { week:"Week 1", date:"5 Jun", type:"reel", pillar:"Open Doors", emoji:"🔓", bg:"#3D2B1F",
+    headline:"Cost shouldn't be the reason.",
+    title:"The concessions reel",
+    caption:`Cost shouldn't be the reason you don't come.\n\nAt The Art Shed, one in four places in every session is reserved at half price. You don't need to justify yourself. You don't need to prove anything. Just get in touch.\n\n£50 becomes £25. £20 becomes £10. £15 stays £15 for the kids.\n\nBecause creativity belongs to everyone. And we mean that.\n\ntheartshed.org.uk`,
+    visual:"Slow montage reel: clay hands, botanical board, charcoal mark, lino print, kids making animals. Words fade in line by line over warm footage. 15–20 seconds.",
+    hashtags:"#artforeveryone #accessibleart #socialprescribing #communityart #berkhamsted #notforprofit #creativewellbeing #inclusiveart #artshed",
+    tags:["Studio space","People & community","Finished work"] },
+
+  { week:"Week 2", date:"8 Jun", type:"feed", pillar:"Meet Someone", emoji:"👤", bg:"#2A2520",
+    headline:"Meet Jane.",
+    title:"Instructor spotlight — Jane",
+    caption:`Meet Jane.\n\nJane runs From the Beginning — our six-week clay course for complete beginners. Sessions are deliberately small (just six people) because Jane believes good teaching needs proper attention, not an audience.\n\nShe's been working with clay for years and has a genuine gift for making nervous beginners feel capable. Which is, when you think about it, exactly what this place is for.\n\nNext cohort: find the dates at theartshed.org.uk. Concession places available.`,
+    visual:"Portrait of Jane in the studio with her work. Candid, warm. A close-up of her hands with clay would pair beautifully. Carousel of 2–3 images.",
+    hashtags:"#meettheinstructor #ceramicsinstructor #claycourse #berkhamsted #artshed #communityartist #handbuilding #potteryberkhamsted",
+    tags:["Instructor","Clay & ceramics"] },
+
+  { week:"Week 2", date:"9 Jun", type:"story", pillar:"Belong Here", emoji:"📊", bg:"#2A3520",
+    headline:"Poll — what stops you?",
+    title:"Engagement poll — barriers to creativity",
+    caption:`[Slide 1 — Poll] What's stopped you trying a creative class before?\n→ "I don't think I'm creative"\n→ "Cost"\n→ "Didn't know where to go"\n→ "Nothing — I've been meaning to"\n\n[Slide 2] We built The Art Shed for every single one of those answers.\n\n[Slide 3] Come and prove yourself wrong. Link in bio.`,
+    visual:"Slide 1: IG poll sticker. Slide 2: warm cream text on clay-coloured background. Slide 3: CTA with booking link sticker.",
+    hashtags:"N/A",
+    tags:["Studio space"] },
+
+  { week:"Week 2", date:"11 Jun", type:"feed", pillar:"Make Something", emoji:"🏺", bg:"#4A3020",
+    headline:"From the Beginning — week one done.",
+    title:"From the Beginning — first cohort update",
+    caption:`Week one of From the Beginning is done.\n\nSix people sat down with clay for the very first time yesterday. Some tentative. Some enthusiastically chaotic. All of them made something.\n\nThat's the bit that never gets old.\n\nFive weeks still to go — next up: coil pots, slab work, and slowly realising you're rather good at this.\n\nJoining the waiting list for the next cohort is free. Link in bio.`,
+    visual:"Flatlay of week one thumb pots — rough, charming, real. The imperfection is the point. Warm overhead light.",
+    hashtags:"#claycourse #beginnerceramics #fromthebeginning #berkhamsted #artshed #firstsession #handbuilding #pottery #communityart",
+    tags:["Clay & ceramics","Finished work","Behind the scenes"] },
+
+  { week:"Week 2", date:"13 Jun", type:"reel", pillar:"Belong Here", emoji:"🌱", bg:"#2D3828",
+    headline:"What makes this place different.",
+    title:"Values reel — what The Art Shed is really for",
+    caption:`We weren't built to produce perfect artists.\n\nWe were built to give people a reason to get out of the house. To try something with their hands. To sit next to someone they've never met and make something together.\n\nIf that ends up producing some beautiful work along the way — brilliant.\n\ntheartshed.org.uk`,
+    visual:"Slow-motion reel of community: shared bench, hands working, laughing, concentrating. End on a finished piece. No voiceover — just ambient studio sound.",
+    hashtags:"#communityart #creativewellbeing #berkhamsted #artforgood #maymeetbelong #theartshed #notforprofit #socialenterprise",
+    tags:["People & community","Studio space"] },
+
+  { week:"Week 3", date:"15 Jun", type:"feed", pillar:"Make Something", emoji:"🖤", bg:"#2A2520",
+    headline:"Charcoal gets everywhere.",
+    title:"Drawn In — charcoal with Maud",
+    caption:`Fair warning: charcoal gets everywhere.\n\nDrawn In is Maud's two-hour charcoal drawing workshop — bold, expressive, and delightfully messy. You'll explore mark making, light and shadow, and discover what charcoal does in your hands.\n\nNo drawing experience needed. Come dressed for it.\n\n£20 per person. Concession places at £10.\n\nNext session 9th June, 1:30pm. Booking link in bio.`,
+    visual:"Charcoal-covered hands holding a finished drawing. Bold marks visible. Dark, atmospheric, satisfying. Maybe a split image — hands then the work.",
+    hashtags:"#charcoaldrawing #drawingworkshop #artberkhamsted #beginnerart #markmaking #maud #artshed #berkhamsted #drawingforbeginners",
+    tags:["Charcoal drawing","Finished work"] },
+
+  { week:"Week 3", date:"16 Jun", type:"feed", pillar:"Make Something", emoji:"🖨️", bg:"#3D3020",
+    headline:"Make your mark. Literally.",
+    title:"Make Your Mark — lino printing with Amelia",
+    caption:`There's something deeply satisfying about pressing your own carved design onto paper and seeing it appear for the first time.\n\nMake Your Mark is Amelia's lino printing workshop. You'll carve your own block by hand and take home a series of original prints — bold, graphic, completely yours.\n\nNo experience needed. Just turn up and pick up the carving tool.\n\n£50 per person. Concession places at £25.\n\nNext session: 16th June, 7pm. Link in bio.`,
+    visual:"Close-up of lino block being carved, then the printed result beside it. Strong graphic contrast. Warm studio light.",
+    hashtags:"#linoprintmaking #printmaking #linoprint #berkhamsted #artshed #amelia #artworkshop #beginnerprinting #handmadeprint",
+    tags:["Lino printing","Finished work","Instructor"] },
+
+  { week:"Week 4", date:"22 Jun", type:"feed", pillar:"Open Doors", emoji:"🏡", bg:"#3D2B1F",
+    headline:"Your studio. Your class.",
+    title:"Hire the space",
+    caption:`Running a workshop? Got a craft group that needs a home?\n\nThe Art Shed studio is available to hire — and it's a good one. Light, warm, well-equipped. Space for up to 20 people. Kiln firing available as an add-on.\n\nMorning, afternoon, after-school, and evening sessions from £35. Full day £150. Ten percent off when you book five or more in advance.\n\nFor independent instructors, community groups, or anyone who needs a brilliant creative space in Berkhamsted.\n\nGet in touch via theartshed.org.uk`,
+    visual:"Wide, beautiful empty studio shot. Show the quality of the space — benches, shelving, natural light, kiln visible. Let the room do the talking.",
+    hashtags:"#studiohire #workshopspace #berkhamsted #creativespace #hireastudio #hertsartists #communityarts #makerspace #berkhamstedcommunity",
+    tags:["Studio space"] },
+
+  { week:"Ongoing", date:"Any Mon", type:"feed", pillar:"Belong Here", emoji:"🐦", bg:"#2D3828",
+    headline:"Something for the garden. Something for the birds.",
+    title:"Garden Friends — clay bird feeders with Michelle",
+    caption:`Make something beautiful for your garden — and for the birds.\n\nGarden Friends is a two-hour workshop with Michelle. You'll hand-build your own ceramic bird feeder from scratch, shape and decorate it your own way, and Michelle will glaze and fire it for you.\n\nThe result is a completely unique, weatherproof feeder that looks as good hanging in a tree as it does as a gift.\n\n£50 per person. Concession places at £25.\n\nFired work ready to collect within two to three weeks. Booking link in bio.`,
+    visual:"Finished bird feeder hanging from a branch or against a garden wall. Beautiful handmade quality visible. Pair with an in-progress making shot if available.",
+    hashtags:"#ceramicbirdfeeders #gardenart #handmadeceramics #berkhamsted #artshed #clayworkshop #michelle #gardengifts #birdfeeders",
+    tags:["Bird feeders","Finished work","Clay & ceramics"] },
+];
+
+// Calendar data keyed by "YYYY-M-D"
+const CAL_DATA = {
+  "2026-6-1": {type:"feed",title:"Opening day",idx:0},
+  "2026-6-2": {type:"story",title:"From the Beginning day 1"},
+  "2026-6-4": {type:"feed",title:"Squeeze the Day",idx:2},
+  "2026-6-5": {type:"reel",title:"Concessions reel",idx:3},
+  "2026-6-7": {type:"story",title:"Weekend booking nudge"},
+  "2026-6-8": {type:"feed",title:"Meet Jane",idx:4},
+  "2026-6-9": {type:"story",title:"Barriers poll",idx:5},
+  "2026-6-11":{type:"feed",title:"From the Beginning update",idx:6},
+  "2026-6-13":{type:"reel",title:"Values reel",idx:7},
+  "2026-6-14":{type:"story",title:"Saturday session reminder"},
+  "2026-6-15":{type:"feed",title:"Drawn In – charcoal",idx:8},
+  "2026-6-16":{type:"feed",title:"Make Your Mark – lino",idx:9},
+  "2026-6-18":{type:"story",title:"Wild Things – kids clay preview"},
+  "2026-6-19":{type:"reel",title:"Student work reveal"},
+  "2026-6-22":{type:"feed",title:"Hire the space",idx:10},
+  "2026-6-23":{type:"story",title:"Open Studio invite"},
+  "2026-6-25":{type:"feed",title:"Student showcase carousel"},
+  "2026-6-26":{type:"reel",title:"Month 1 wrap"},
+  "2026-6-28":{type:"story",title:"July tease"},
+  "2026-6-29":{type:"feed",title:"Garden Friends – bird feeders",idx:11},
+  "2026-7-1": {type:"story",title:"July is here"},
+  "2026-7-2": {type:"feed",title:"Kids clay – Wild Things"},
+  "2026-7-6": {type:"feed",title:"Open Studio spotlight"},
+  "2026-7-7": {type:"story",title:"What we made last week"},
+  "2026-7-9": {type:"reel",title:"Concessions – monthly reminder"},
+  "2026-7-13":{type:"feed",title:"Meet Michelle"},
+  "2026-7-14":{type:"story",title:"Booking open for August"},
+  "2026-7-16":{type:"feed",title:"Student work – ceramics"},
+  "2026-7-20":{type:"feed",title:"Botanical painting return"},
+  "2026-7-21":{type:"story",title:"Summer schedule"},
+  "2026-7-23":{type:"reel",title:"Community moment reel"},
+  "2026-7-27":{type:"feed",title:"Values post – accessibility"},
+  "2026-7-28":{type:"story",title:"July round-up"},
+};
+
+const STORY_SEQUENCES = {
+  w1: [
+    {num:"1",type:"Photo Story",title:"We're open 🎉",hint:"Opening day image + text. 'Come in. We've been waiting for you.'"},
+    {num:"2",type:"Poll",title:"Have you ever done a creative class?",hint:"Yes and loved it / Yes it was fine / No but I want to / No, not for me — then respond to each."},
+    {num:"3",type:"Behind the scenes",title:"The studio before the first session",hint:"Quick video tour of the space. 'This is where it happens.'"},
+    {num:"4",type:"Countdown",title:"First session in 1 hour",hint:"Boomerang of clay, paints, or tools laid out ready. Pure anticipation."},
+    {num:"5",type:"Live update",title:"It's happening.",hint:"Candid shot mid-session (consented). 'The first Art Shed class is in progress right now.'"},
+    {num:"6",type:"Reaction",title:"And... they made things.",hint:"Finished work from session one. Quick reveal. Text: 'First session done. We're emotional.'"},
+    {num:"7",type:"CTA",title:"Book your place",hint:"Simple text slide. Workshop names, prices, booking link sticker. 'Spots going fast.'"},
+  ],
+  w2: [
+    {num:"1",type:"Q&A",title:"Ask us anything",hint:"Open question box. Answer DMs through the week — builds genuine engagement."},
+    {num:"2",type:"Process video",title:"Clay wedging — 15 seconds",hint:"Satisfying footage of clay being wedged before a session. No caption needed."},
+    {num:"3",type:"Quote Story",title:"What someone said after their first session",hint:"Anonymised or consented quote from week 1 participant. Let them do the talking."},
+    {num:"4",type:"Poll",title:"Which workshop are you most curious about?",hint:"List 3–4 workshops as poll options. Use results to inform your next post."},
+    {num:"5",type:"Reminder",title:"Concession places available",hint:"Warm text slide. 'One in four places in every session is half price. No questions asked. Just message us.'"},
+    {num:"6",type:"CTA",title:"This week's open spots",hint:"Text slide listing which sessions still have spaces. Booking link sticker."},
+  ],
+  w3: [
+    {num:"1",type:"Social proof",title:"Look what they made",hint:"Carousel of consented participant work from week 2. Let the quality speak."},
+    {num:"2",type:"Milestone",title:"Weeks open: 3",hint:"Simple celebratory text slide. 'Three weeks in. Still smiling. Still covered in clay.'"},
+    {num:"3",type:"Tutorial clip",title:"60 seconds of hand building",hint:"Short Reel-style clip from a session showing one technique. Educational, shareable."},
+    {num:"4",type:"Community",title:"Someone tagged us 🙌",hint:"Repost a participant's story or post (consented). Nothing builds trust faster."},
+    {num:"5",type:"Poll",title:"Should we add a Saturday morning session?",hint:"Yes please / Only if you do clay / Mornings don't work for me / I'd prefer Sunday. Genuinely inform your scheduling."},
+    {num:"6",type:"CTA",title:"July bookings are open",hint:"Text + booking link. 'Summer at The Art Shed.'"},
+  ],
+  evergreen: [
+    {num:"↺",type:"Weekly booking nudge",title:"Spaces still available this week",hint:"Text slide. List this week's sessions with remaining places. Booking link sticker. Post every Saturday."},
+    {num:"↺",type:"Monthly values post",title:"Cost shouldn't stop you",hint:"'One in four places is half price. No proof needed. Just message us.' Post once a month, every month."},
+    {num:"↺",type:"Session day Story",title:"It's workshop day 🏺",hint:"Quick before-session image: tools ready, clay wedged, paint out. Builds ritual and recognition."},
+    {num:"↺",type:"UGC repost",title:"Look what someone made",hint:"Repost any tagged participant work. Always credit them. Always ask first. This is your most powerful content."},
+    {num:"↺",type:"Poll rotation",title:"Running low on ideas?",hint:"'Which workshop should we add?' / 'Clay or painting — which first?' / 'What time works for you?' Polls = free market research."},
+    {num:"↺",type:"Social prescribing",title:"Referred by a health professional?",hint:"'If a link worker or GP has suggested you might enjoy coming, get in touch — we'll sort everything.' Post quarterly."},
+  ]
+};
+
+const HASHTAG_SETS = {
+  brand: ["#theartshed","#theartshedcic","#artshedberkhamsted","#maymeetbelong","#artforberkhamsted","#theartshedberkhamsted"],
+  location: ["#berkhamsted","#berkhamstedlife","#berkhamstedcommunity","#hertfordshire","#hertsartists","#hpfourdividedbyfour","#dacorum","#chilterns","#hemel","#tring"],
+  craft: ["#ceramics","#handbuilding","#clayworkshop","#potteryclass","#botanicalart","#linoprintmaking","#charcoaldrawing","#handmadeceramics","#makersofinstagram","#craftworkshop","#beginnerceramics","#potterylove","#artworkshop","#printmaking","#birdfeeders","#linoprint"],
+  values: ["#artforeveryone","#accessibleart","#communityart","#socialenterprise","#creativewellbeing","#notforprofit","#socialprescribing","#inclusiveart","#creativetherapy","#artforgood","#communitystudio","#mentalhealth"]
+};
+
+// ===================== IMAGE LIBRARY (persistent storage) =====================
+const STORAGE_KEY = 'artshed_images_v2';
+let images = [];
+
+async function loadImages() {
+  try {
+    const result = await window.storage.get(STORAGE_KEY);
+    if (result && result.value) images = JSON.parse(result.value);
+  } catch(e) { images = []; }
+  renderLibrary();
+  renderGenStrip();
+}
+
+async function saveImages() {
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(images));
+  } catch(e) { console.error('Storage error', e); }
+}
+
+function handleFileUpload(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(f => {
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      images.push({ id: Date.now() + Math.random(), name: f.name, src: ev.target.result, tag: "", added: new Date().toISOString() });
+      await saveImages();
+      renderLibrary();
+      renderGenStrip();
+    };
+    reader.readAsDataURL(f);
+  });
+  e.target.value = '';
+}
+
+// Drag and drop
+document.addEventListener('DOMContentLoaded', () => {
+  const dz = document.getElementById('drop-zone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    const files = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/'));
+    files.forEach(f => {
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        images.push({ id: Date.now() + Math.random(), name: f.name, src: ev.target.result, tag: "", added: new Date().toISOString() });
+        await saveImages();
+        renderLibrary();
+        renderGenStrip();
+      };
+      reader.readAsDataURL(f);
+    });
+  });
+  loadImages();
+  buildCalendar('june-grid', 2026, 5, 30, 0); // June: starts Monday
+  buildCalendar('july-grid', 2026, 6, 31, 2); // July: starts Wednesday
+  buildPostsGrid();
+  buildStories();
+  buildHashtags();
+});
+
+let selectedImages = new Set();
+
+function renderLibrary() {
+  const grid = document.getElementById('lib-grid');
+  const filterTag = document.getElementById('filter-tag').value;
+  const filtered = filterTag ? images.filter(i => i.tag === filterTag) : images;
+  grid.innerHTML = '';
+  document.getElementById('lib-count').textContent = `${images.length} image${images.length !== 1 ? 's' : ''} stored`;
+  document.getElementById('del-btn').style.display = selectedImages.size > 0 ? 'inline-block' : 'none';
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="lib-empty">${images.length === 0 ? 'No images yet. Upload your first photo above.' : 'No images with this tag.'}</div>`;
+    return;
+  }
+  filtered.forEach(img => {
+    const card = document.createElement('div');
+    card.className = 'lib-img-card' + (selectedImages.has(img.id) ? ' selected' : '');
+    card.innerHTML = `
+      <img src="${img.src}" alt="${img.name}" loading="lazy">
+      <div class="lib-img-meta">
+        <div class="lib-img-name">${img.name}</div>
+        <select class="tag-select" style="font-size:0.65rem;padding:0.25rem;margin-top:0.25rem;width:100%" onchange="updateTag('${img.id}',this.value)" onclick="event.stopPropagation()">
+          <option value="">No tag</option>
+          ${["Clay & ceramics","Botanical painting","Lino printing","Charcoal drawing","Kids workshop","Bird feeders","Studio space","People & community","Instructor","Finished work","Behind the scenes","Opening day"].map(t=>`<option value="${t}"${img.tag===t?' selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="lib-select-tick">✓</div>`;
+    card.onclick = () => {
+      if (selectedImages.has(img.id)) selectedImages.delete(img.id);
+      else selectedImages.add(img.id);
+      renderLibrary();
+    };
+    grid.appendChild(card);
+  });
+}
+
+async function updateTag(id, tag) {
+  const img = images.find(i => i.id == id);
+  if (img) { img.tag = tag; await saveImages(); }
+}
+
+async function deleteSelected() {
+  if (!selectedImages.size) return;
+  if (!confirm(`Delete ${selectedImages.size} image(s)?`)) return;
+  images = images.filter(i => !selectedImages.has(i.id));
+  selectedImages.clear();
+  await saveImages();
+  renderLibrary();
+  renderGenStrip();
+}
+
+function renderGenStrip() {
+  const strip = document.getElementById('gen-img-strip');
+  if (!images.length) {
+    strip.innerHTML = '<span class="img-sel-empty">Upload images to your library first</span>';
+    return;
+  }
+  strip.innerHTML = '';
+  images.forEach(img => {
+    const th = document.createElement('div');
+    th.className = 'img-sel-thumb';
+    th.dataset.id = img.id;
+    th.innerHTML = `<img src="${img.src}" alt="${img.name}">`;
+    th.onclick = () => {
+      th.classList.toggle('selected');
+    };
+    strip.appendChild(th);
+  });
+}
+
+// ===================== CALENDAR =====================
+function buildCalendar(gridId, year, month, days, startDay) {
+  const grid = document.getElementById(gridId);
+  for (let i = 0; i < startDay; i++) {
+    const e = document.createElement('div'); e.className='cal-cell'; grid.appendChild(e);
+  }
+  for (let d = 1; d <= days; d++) {
+    const key = `${year}-${month+1}-${d}`;
+    const entry = CAL_DATA[key];
+    const isToday = year===TODAY.getFullYear()&&month===TODAY.getMonth()&&d===TODAY.getDate();
+    const cell = document.createElement('div');
+    let cls = 'cal-cell';
+    if (isToday) cls += ' today';
+    if (entry) { cls += ' has-post'; if (entry.type==='story') cls += ' is-story'; }
+    cell.className = cls;
+    cell.innerHTML = `<span class="cal-d">${d}</span>${entry?`<span class="cal-t ${entry.type}">${entry.type}</span>`:''}`;
+    if (entry) cell.onclick = () => entry.idx!==undefined ? openPost(entry.idx) : openCalEntry(entry);
+    grid.appendChild(cell);
+  }
+}
+
+// ===================== POSTS GRID =====================
+function buildPostsGrid() {
+  const grid = document.getElementById('posts-grid');
+  POSTS.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'post-card';
+    const matchedImg = images.find(img => p.tags && p.tags.some(t => img.tag === t));
+    card.innerHTML = `
+      <div class="post-thumb" style="background:${p.bg}">
+        ${matchedImg ? `<img src="${matchedImg.src}" alt="">` : `<div class="no-img">${p.emoji}</div>`}
+        <div class="post-thumb-overlay"><div class="post-thumb-headline">${p.headline}</div></div>
+      </div>
+      <div class="post-body">
+        <div class="post-meta"><span class="post-wk">${p.week} · ${p.date}</span><span class="badge badge-${p.type}">${p.type}</span></div>
+        <div class="post-title">${p.title}</div>
+        <div class="post-caption-preview">${p.caption.replace(/\n/g,' ')}</div>
+      </div>`;
+    card.onclick = () => openPost(i);
+    grid.appendChild(card);
+  });
+}
+
+// ===================== MODALS =====================
+function openPost(idx) {
+  const p = POSTS[idx];
+  const matchedImgs = images.filter(img => p.tags && p.tags.some(t => img.tag === t));
+  const imgSection = matchedImgs.length ? `
+    <div class="modal-sec">
+      <div class="modal-lbl">Matching images from your library</div>
+      <div class="modal-img-grid">${matchedImgs.map(img=>`<div class="modal-img-thumb assigned"><img src="${img.src}" alt="${img.name}"></div>`).join('')}</div>
+      <p style="font-size:0.72rem;color:rgba(245,239,230,0.35);">These images are tagged to match this post type. Upload more in Image Library.</p>
+    </div>` : `
+    <div class="modal-sec">
+      <div class="modal-lbl">Images</div>
+      <p style="font-size:0.78rem;color:rgba(245,239,230,0.4);">No matching images yet. Upload and tag photos in Image Library — suggested tags for this post: <strong style="color:var(--sage)">${(p.tags||[]).join(', ')}</strong></p>
+    </div>`;
+  document.getElementById('modal-title').textContent = p.title;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-sec">
+      <div class="modal-lbl">Caption</div>
+      <div class="modal-txt" id="mc-cap">${p.caption}</div>
+      <button class="btn-ghost btn-sm" style="margin-top:0.5rem" onclick="copyEl('mc-cap',this)">Copy caption</button>
+    </div>
+    ${imgSection}
+    <div class="modal-sec">
+      <div class="modal-lbl">Visual brief</div>
+      <div class="visual-note">${p.visual}</div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-lbl">Hashtags</div>
+      <div class="modal-txt" id="mc-tags" style="color:var(--sage)">${p.hashtags}</div>
+      <button class="btn-ghost btn-sm" style="margin-top:0.5rem" onclick="copyEl('mc-tags',this)">Copy hashtags</button>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-lbl">Details</div>
+      <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+        <span class="pill">${p.week}</span><span class="pill">${p.type}</span><span class="pill sage">${p.pillar}</span>
+      </div>
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function openCalEntry(entry) {
+  document.getElementById('modal-title').textContent = entry.title;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-sec">
+      <div class="modal-lbl">Planned post</div>
+      <div class="modal-txt">Type: <strong style="color:var(--clay)">${entry.type}</strong><br>No full caption written yet for this date.<br><br>Head to the <strong>AI Generator</strong> tab to write one in The Art Shed's voice.</div>
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function copyEl(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>{
+    const orig = btn.textContent; btn.textContent='Copied!'; setTimeout(()=>btn.textContent=orig,1500);
+  });
+}
+
+// ===================== STORIES =====================
+function buildStories() {
+  Object.entries(STORY_SEQUENCES).forEach(([key, frames]) => {
+    const cont = document.getElementById('stories-'+key);
+    if (!cont) return;
+    frames.forEach(f => {
+      const el = document.createElement('div');
+      el.className = 'story-frame';
+      el.innerHTML = `<div><div class="story-frame-num">Slide ${f.num}</div><div class="story-frame-type">${f.type}</div><div class="story-frame-title">${f.title}</div></div><div class="story-frame-hint">${f.hint}</div>`;
+      el.onclick = () => openStoryModal(f);
+      cont.appendChild(el);
+    });
+  });
+}
+
+function openStoryModal(f) {
+  document.getElementById('modal-title').textContent = f.title;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-sec">
+      <div class="modal-lbl">Story type</div>
+      <div class="modal-txt">${f.type}</div>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-lbl">Instructions &amp; script</div>
+      <div class="visual-note" id="story-script" style="font-size:0.85rem">${f.hint}</div>
+      <button class="btn-ghost btn-sm" style="margin-top:0.5rem" onclick="copyEl('story-script',this)">Copy notes</button>
+    </div>
+    <div class="modal-sec">
+      <div class="modal-lbl">Tip</div>
+      <div class="modal-txt" style="font-size:0.78rem;color:rgba(245,239,230,0.5)">Stories disappear after 24 hours but save to Highlights. Create Highlights called "Our workshops", "Student work", and "About us" from day one.</div>
+    </div>`;
+  document.getElementById('modal').classList.add('open');
+}
+
+// ===================== GENERATOR =====================
+async function generatePost() {
+  const type = document.getElementById('gen-type').value;
+  const pillar = document.getElementById('gen-pillar').value;
+  const workshop = document.getElementById('gen-workshop').value;
+  const notes = document.getElementById('gen-notes').value;
+  const selectedThumb = document.querySelector('.img-sel-thumb.selected');
+  const selectedImg = selectedThumb ? images.find(i => i.id == selectedThumb.dataset.id) : null;
+
+  const btn = document.getElementById('gen-btn');
+  const output = document.getElementById('gen-output');
+  const copyBtn = document.getElementById('copy-gen');
+  btn.disabled = true;
+  output.style.display = 'block';
+  output.className = 'output-box loading-dots';
+  output.textContent = 'Generating';
+  copyBtn.style.display = 'none';
+
+  const prompt = `You are writing Instagram content for The Art Shed — a not-for-profit community creative studio that opened today, 1 June 2026, in Berkhamsted, Hertfordshire.
+
+BRAND VOICE: Warm, honest, unpretentious, a little wry. Never preachy. Accessibility woven in naturally. Sounds like a brilliant friend who makes things and wants you to join in. Use UK English.
+
+KEY FACTS:
+- Open now at Park Street, Berkhamsted HP4 1HX. Opened 1 June 2026.
+- Founded by two local artists frustrated by how inaccessible creative spaces can be
+- Subsidised places: 1 in 4 places at half price, no proof required, just message us
+- Social prescribing referrals welcome
+- Instagram: @theartshed_berkhamsted | Website: theartshed.org.uk
+- Workshops running now: Clay Dishes with Michelle (£50/£25), Botanical Painting with Amelia (£50/£25), From the Beginning six-week clay course with Jane (£190), Wild Things kids clay with Jo (£15), Drawn In charcoal with Maud (£20/£10), Garden Friends bird feeders with Michelle (£50/£25), Make Your Mark lino printing with Amelia (£50/£25), Open Studio (£35), Studio Hire from £35
+
+CONTENT PILLAR: ${pillar}
+POST TYPE: ${type}
+${workshop ? `WORKSHOP: ${workshop}` : 'GENERAL'}
+${selectedImg ? `IMAGE CONTEXT: The selected image is tagged "${selectedImg.tag}" — reference this context in your caption where natural.` : ''}
+${notes ? `NOTES: ${notes}` : ''}
+
+Write a ready-to-post Instagram ${type}. Include:
+1. Caption (authentic, warm, human — ready to copy and paste)
+2. Visual brief (2–3 sentences)
+3. 8–12 hashtags
+
+No em dashes. No clichés like "making memories". Emojis sparingly. Line breaks used naturally.`;
+
+  try {
+    const messages = [{ role: "user", content: prompt }];
+    if (selectedImg) {
+      messages[0].content = [
+        { type: "image", source: { type: "base64", media_type: "image/jpeg", data: selectedImg.src.split(',')[1] } },
+        { type: "text", text: prompt }
+      ];
+    }
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:1000, messages })
+    });
+    const data = await res.json();
+    const text = data.content?.map(b=>b.text||'').join('') || 'No response received.';
+    output.className = 'output-box';
+    output.textContent = text;
+    copyBtn.style.display = 'inline-block';
+  } catch(e) {
+    output.className = 'output-box';
+    output.textContent = 'Error generating. Please try again.';
+  }
+  btn.disabled = false;
+}
+
+function copyGenerated() {
+  navigator.clipboard.writeText(document.getElementById('gen-output').textContent).then(()=>{
+    const btn = document.getElementById('copy-gen');
+    btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy to clipboard',1500);
+  });
+}
+
+// ===================== HASHTAGS =====================
+function buildHashtags() {
+  const map = {brand:'ht-brand',location:'ht-location',craft:'ht-craft',values:'ht-values'};
+  Object.entries(HASHTAG_SETS).forEach(([key, tags]) => {
+    const cont = document.getElementById(map[key]);
+    tags.forEach(tag => {
+      const chip = document.createElement('div');
+      chip.className = 'ht-chip';
+      chip.textContent = tag;
+      chip.onclick = () => { chip.classList.toggle('selected'); updateHtCount(); };
+      cont.appendChild(chip);
+    });
+  });
+}
+function updateHtCount() {
+  document.getElementById('ht-count').textContent = `${document.querySelectorAll('.ht-chip.selected').length} selected`;
+}
+function copyHashtags(btn) {
+  const sel = [...document.querySelectorAll('.ht-chip.selected')].map(c=>c.textContent).join(' ');
+  if (!sel) return;
+  navigator.clipboard.writeText(sel).then(()=>{
+    btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy selected',1500);
+  });
+}
+function clearHashtags() {
+  document.querySelectorAll('.ht-chip.selected').forEach(c=>c.classList.remove('selected'));
+  updateHtCount();
+}
+
+// ===================== TABS =====================
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+  if (name === 'posts') { document.getElementById('posts-grid').innerHTML = ''; buildPostsGrid(); }
+}
+
+document.querySelectorAll('.tab[data-tab]').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    switchTab(btn.getAttribute('data-tab'), btn);
+  });
+  btn.addEventListener('touchend', function(e) {
+    e.preventDefault();
+    switchTab(btn.getAttribute('data-tab'), btn);
+  });
+});
+</script>
+</body>
+</html>
 
