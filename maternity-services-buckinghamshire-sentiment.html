@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maternity Services Buckinghamshire — Public Sentiment Monitor</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--page-plane);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  .viz-root {
+    --surface-1:      #fcfcfb;
+    --page-plane:     #f9f9f7;
+    --text-primary:   #0b0b0b;
+    --text-secondary: #52514e;
+    --muted:          #898781;
+    --gridline:       #e1e0d9;
+    --baseline:       #c3c2b7;
+    --border:         rgba(11,11,11,0.10);
+    --good-text:      #006300;
+    --critical:       #d03b3b;
+
+    --series-1: #2a78d6; /* X (Twitter) */
+    --series-2: #eb6834; /* Facebook */
+    --series-3: #1baf7a; /* Google Reviews */
+    --series-4: #eda100; /* Care Opinion */
+    --series-5: #e87ba4; /* Local news comments */
+
+    --pos: #2a78d6;   /* diverging positive pole */
+    --neg: #e34948;   /* diverging negative pole */
+    --mid: #f0efec;   /* diverging neutral midpoint */
+    background: var(--page-plane);
+    color: var(--text-primary);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { color-scheme: dark; }
+    :root:not([data-theme="light"]) .viz-root {
+      --surface-1:      #1a1a19;
+      --page-plane:     #0d0d0d;
+      --text-primary:   #ffffff;
+      --text-secondary: #c3c2b7;
+      --muted:          #898781;
+      --gridline:       #2c2c2a;
+      --baseline:       #383835;
+      --border:         rgba(255,255,255,0.10);
+      --good-text:      #0ca30c;
+      --critical:       #e66767;
+
+      --series-1: #3987e5;
+      --series-2: #d95926;
+      --series-3: #199e70;
+      --series-4: #c98500;
+      --series-5: #d55181;
+
+      --pos: #3987e5;
+      --neg: #e66767;
+      --mid: #383835;
+    }
+  }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  :root[data-theme="dark"] .viz-root {
+    --surface-1:      #1a1a19;
+    --page-plane:     #0d0d0d;
+    --text-primary:   #ffffff;
+    --text-secondary: #c3c2b7;
+    --muted:          #898781;
+    --gridline:       #2c2c2a;
+    --baseline:       #383835;
+    --border:         rgba(255,255,255,0.10);
+    --good-text:      #0ca30c;
+    --critical:       #e66767;
+
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-4: #c98500;
+    --series-5: #d55181;
+
+    --pos: #3987e5;
+    --neg: #e66767;
+    --mid: #383835;
+  }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+
+  header.top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 1rem; padding: 1.4rem 1.5rem; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: var(--page-plane); z-index: 50;
+    flex-wrap: wrap;
+  }
+  .brand h1 { font-size: 1.3rem; font-weight: 600; margin: 0 0 0.15rem; }
+  .brand .sub { color: var(--text-secondary); font-size: 0.85rem; }
+  .theme-toggle {
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+    border-radius: 999px; padding: 0.4rem 0.9rem; font-size: 0.8rem; cursor: pointer;
+  }
+
+  .banner {
+    margin: 1.25rem 0; padding: 0.9rem 1.1rem; border-radius: 10px;
+    background: var(--surface-1); border: 1px solid var(--border);
+    font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5;
+  }
+  .banner strong { color: var(--text-primary); }
+
+  .filters {
+    display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;
+    margin: 1.4rem 0 1.6rem; padding: 0.9rem; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--surface-1);
+  }
+  .filters label { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 0.25rem; }
+  .filters select {
+    font-family: inherit; font-size: 0.85rem; padding: 0.4rem 0.6rem; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--page-plane); color: var(--text-primary);
+  }
+  .filter-group { display: flex; flex-direction: column; }
+  .filters .updated { margin-left: auto; font-size: 0.72rem; color: var(--muted); align-self: center; }
+
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9rem; margin-bottom: 1.6rem; }
+  @media (max-width: 800px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-tile {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+  .stat-tile .label { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0.4rem; }
+  .stat-tile .value { font-size: 1.7rem; font-weight: 600; line-height: 1; }
+  .stat-tile .delta { font-size: 0.78rem; margin-top: 0.35rem; }
+  .stat-tile .delta.up { color: var(--good-text); }
+  .stat-tile .delta.down { color: var(--critical); }
+  .stat-tile .delta.flat { color: var(--muted); }
+
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+    padding: 1.2rem 1.3rem; margin-bottom: 1.6rem;
+  }
+  .card h2 { font-size: 1rem; font-weight: 600; margin: 0 0 0.2rem; }
+  .card .card-sub { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0.9rem; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+  .link-btn {
+    background: none; border: none; color: var(--text-secondary); font-size: 0.75rem;
+    text-decoration: underline; cursor: pointer; padding: 0; white-space: nowrap;
+  }
+
+  .legend { display: flex; gap: 1rem; flex-wrap: wrap; margin: 0.6rem 0 0.9rem; }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--text-secondary); }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  .tooltip {
+    position: fixed; pointer-events: none; background: var(--text-primary); color: var(--page-plane);
+    font-size: 0.75rem; padding: 0.5rem 0.65rem; border-radius: 6px; z-index: 200; opacity: 0;
+    transition: opacity 0.1s ease; max-width: 220px; line-height: 1.4;
+  }
+  .tooltip .tt-value { font-weight: 700; }
+  .tooltip .tt-row { display: flex; align-items: center; gap: 0.35rem; margin-top: 0.15rem; }
+  .tooltip .tt-key { width: 8px; height: 2px; display: inline-block; }
+
+  svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--muted); font-size: 10px; }
+  .bar-seg { cursor: pointer; }
+  .bar-seg:hover, .bar-seg.hover { filter: brightness(1.08); }
+
+  table.data-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  table.data-table th, table.data-table td {
+    text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--gridline);
+  }
+  table.data-table th { color: var(--muted); font-weight: 500; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.02em; }
+  table.data-table td.num { font-variant-numeric: tabular-nums; text-align: right; }
+  .hidden { display: none; }
+
+  .sent-bar { display: flex; height: 22px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); }
+  .sent-bar > div { height: 100%; }
+  .sent-scale { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); margin-top: 0.3rem; }
+
+  .people-grid { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
+  .person-row {
+    display: grid; grid-template-columns: 1.4fr 0.6fr 1.4fr 2.6fr; gap: 0.9rem; align-items: center;
+    padding: 0.6rem 0; border-bottom: 1px solid var(--gridline); font-size: 0.82rem;
+  }
+  .person-row:last-child { border-bottom: none; }
+  .person-name { font-weight: 600; }
+  .person-mentions { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .person-quote { color: var(--text-secondary); font-style: italic; }
+  .person-head { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.02em; padding-bottom: 0.4rem; border-bottom: 1px solid var(--gridline); }
+
+  .quotes-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+  @media (max-width: 760px) { .quotes-cols { grid-template-columns: 1fr; } .person-row { grid-template-columns: 1fr; gap: 0.2rem; } }
+  .quote-card {
+    border: 1px solid var(--border); border-left-width: 3px; border-radius: 8px;
+    padding: 0.8rem 0.9rem; margin-bottom: 0.7rem; font-size: 0.85rem; background: var(--page-plane);
+  }
+  .quote-card.pos { border-left-color: var(--pos); }
+  .quote-card.neg { border-left-color: var(--neg); }
+  .quote-card .qtext { line-height: 1.45; margin-bottom: 0.45rem; }
+  .quote-card .qmeta { font-size: 0.72rem; color: var(--muted); display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .quote-card .qmeta .tag {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 999px;
+    padding: 0.1rem 0.5rem;
+  }
+
+  footer.foot { color: var(--muted); font-size: 0.75rem; padding: 1.5rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+
+<header class="top">
+  <div class="brand">
+    <h1>Maternity Services Buckinghamshire — Public Sentiment Monitor</h1>
+    <div class="sub">Comment volume, named mentions and sentiment extremes across public social &amp; review sources</div>
+  </div>
+  <button class="theme-toggle" id="themeToggle" type="button">Toggle dark mode</button>
+</header>
+
+<div class="container">
+
+  <div class="banner">
+    <strong>This dashboard runs on sample data, not a live feed.</strong>
+    Continuously scanning social media and ratings sites requires signed agreements with each
+    platform (X/Twitter API, Meta Graph API, Google Business Profile, Care Opinion exports, etc.),
+    and because maternity feedback can name identifiable staff and patients, any real deployment
+    needs a UK GDPR-compliant collection and retention policy before it goes near real posts.
+    Everything below — including all names, quotes and handles — is synthetic, generated to show
+    how the finished dashboard would look and behave. Swap the <code>SAMPLE_POSTS</code> generator
+    in this file for a real ingestion pipeline once those data-source agreements are in place.
+  </div>
+
+  <div class="filters">
+    <div class="filter-group">
+      <label for="rangeSelect">Date range</label>
+      <select id="rangeSelect">
+        <option value="12">Last 12 months</option>
+        <option value="6">Last 6 months</option>
+        <option value="3">Last 3 months</option>
+        <option value="99">All available</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="sourceSelect">Source</label>
+      <select id="sourceSelect">
+        <option value="all">All sources</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label for="sentimentSelect">Sentiment</label>
+      <select id="sentimentSelect">
+        <option value="all">All sentiment</option>
+        <option value="2">Very positive</option>
+        <option value="1">Positive</option>
+        <option value="0">Neutral</option>
+        <option value="-1">Negative</option>
+        <option value="-2">Very negative</option>
+      </select>
+    </div>
+    <div class="updated" id="updatedLabel"></div>
+  </div>
+
+  <div class="stat-row" id="statRow"></div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>Comments per month</h2>
+        <div class="card-sub">Volume of public mentions, by source</div>
+      </div>
+      <button class="link-btn" data-toggle="monthlyTable">View as table</button>
+    </div>
+    <div id="legendMonthly" class="legend"></div>
+    <div id="chartMonthly"></div>
+    <div id="monthlyTable" class="hidden"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <h2>Net sentiment trend</h2>
+        <div class="card-sub">Average sentiment score per month (&minus;2 very negative &middot; +2 very positive)</div>
+      </div>
+      <button class="link-btn" data-toggle="trendTable">View as table</button>
+    </div>
+    <div id="chartTrend"></div>
+    <div id="trendTable" class="hidden"></div>
+  </div>
+
+  <div class="card">
+    <h2>Sentiment breakdown</h2>
+    <div class="card-sub">Share of comments in the selected range, by sentiment strength</div>
+    <div id="sentBar" class="sent-bar"></div>
+    <div class="sent-scale"><span>&larr; Very negative</span><span>Very positive &rarr;</span></div>
+    <div id="legendSent" class="legend"></div>
+  </div>
+
+  <div class="card">
+    <h2>Named individuals mentioned</h2>
+    <div class="card-sub">People referenced by name in public comments (sample names, for demonstration)</div>
+    <div class="people-grid" id="peopleGrid"></div>
+  </div>
+
+  <div class="card">
+    <h2>Strongly positive &amp; strongly negative responses</h2>
+    <div class="card-sub">The most extreme comments in the selected range</div>
+    <div class="quotes-cols">
+      <div>
+        <div class="legend-item" style="margin-bottom:0.5rem;"><span class="legend-swatch" style="background:var(--pos)"></span>Strongly positive</div>
+        <div id="posQuotes"></div>
+      </div>
+      <div>
+        <div class="legend-item" style="margin-bottom:0.5rem;"><span class="legend-swatch" style="background:var(--neg)"></span>Strongly negative</div>
+        <div id="negQuotes"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="foot">Sample dashboard for illustrative purposes &middot; all posts, handles and names are synthetic</footer>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- deterministic RNG ---------- */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var rng = mulberry32(20260723);
+  function rand() { return rng(); }
+  function pick(arr) { return arr[Math.floor(rand() * arr.length)]; }
+  function weightedPick(items) {
+    var total = items.reduce(function (s, i) { return s + i.w; }, 0);
+    var r = rand() * total;
+    for (var i = 0; i < items.length; i++) { r -= items[i].w; if (r <= 0) return items[i]; }
+    return items[items.length - 1];
+  }
+
+  /* ---------- reference data ---------- */
+  var SOURCES = [
+    { id: "x",    label: "X (Twitter)",         color: "var(--series-1)", hex: { light: "#2a78d6", dark: "#3987e5" } },
+    { id: "fb",   label: "Facebook",             color: "var(--series-2)", hex: { light: "#eb6834", dark: "#d95926" } },
+    { id: "gr",   label: "Google Reviews",       color: "var(--series-3)", hex: { light: "#1baf7a", dark: "#199e70" } },
+    { id: "co",   label: "Care Opinion",         color: "var(--series-4)", hex: { light: "#eda100", dark: "#c98500" } },
+    { id: "news", label: "Local news comments",  color: "var(--series-5)", hex: { light: "#e87ba4", dark: "#d55181" } }
+  ];
+
+  var FACILITIES = ["Chiltern Vale Maternity Unit", "Wycombe Vale Birth Centre", "Aylesbury Community Midwifery Team"];
+
+  var NAMES = [
+    "Midwife Anna", "Midwife Priya", "Dr. Hughes", "Consultant Dr. Osei",
+    "Midwife Grace", "Ward Sister Kelly", "Health Visitor Tom", "Midwife Elin"
+  ];
+
+  var TEMPLATES = {
+    2: [
+      "{name} was absolutely amazing during my labour at {facility} — I felt so looked after.",
+      "Can't thank {name} enough for the care on the postnatal ward at {facility}. Truly outstanding.",
+      "{facility} staff went above and beyond. {name} made a scary night feel safe.",
+      "Five stars isn't enough for {facility} — {name} and the whole team were incredible."
+    ],
+    1: [
+      "Good experience overall at {facility}, staff were kind even though it was busy.",
+      "Midwife team at {facility} were lovely, wait times could be better though.",
+      "Really pleased with the antenatal support from {facility} so far."
+    ],
+    0: [
+      "Had my scan at {facility} today, straightforward appointment.",
+      "Booked in for antenatal classes at {facility} next month.",
+      "Anyone else attending {facility} for their 20-week scan this week?"
+    ],
+    "-1": [
+      "Long wait for a callback from the {facility} maternity helpline, a bit frustrating.",
+      "Ward felt short-staffed when I visited {facility}, hope it improves.",
+      "Bit disappointed with communication from {facility} this week."
+    ],
+    "-2": [
+      "Appalling experience at {facility}, felt completely unheard during a difficult labour.",
+      "Waited hours with no update at {facility} — {name} was the only one who explained anything, and even they seemed stretched thin.",
+      "Would not recommend the maternity unit at {facility} right now, units are stretched too thin."
+    ]
+  };
+
+  var SENT_LABELS = { "2": "Very positive", "1": "Positive", "0": "Neutral", "-1": "Negative", "-2": "Very negative" };
+  var SENT_COLOR_KEY = { "2": "posDark", "1": "posLight", "0": "mid", "-1": "negLight", "-2": "negDark" };
+
+  var HANDLE_PREFIXES = ["bucks_mum", "aylesbury_dad", "wycombe_parent", "vale_family", "chiltern_mama", "local_resident", "bucks_newborn", "hp_parent"];
+
+  /* ---------- generate sample dataset ---------- */
+  function monthKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+  function monthLabel(key) {
+    var parts = key.split("-");
+    var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
+    return d.toLocaleDateString("en-GB", { month: "short", year: "2-digit" });
+  }
+
+  var now = new Date();
+  var MONTHS = [];
+  for (var i = 12; i >= 0; i--) {
+    var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    MONTHS.push(monthKey(d));
+  }
+
+  var sourceWeights = [
+    { s: "x", w: 5 }, { s: "fb", w: 4 }, { s: "gr", w: 3 }, { s: "co", w: 2 }, { s: "news", w: 1.5 }
+  ];
+
+  var SAMPLE_POSTS = (function generate() {
+    var posts = [];
+    var id = 1;
+    MONTHS.forEach(function (mKey, mi) {
+      // give the series some shape: a dip in sentiment mid-period, recovering toward the end,
+      // and gently rising volume — purely to make the demo chart legible, not a real signal.
+      var mood = Math.sin((mi / (MONTHS.length - 1)) * Math.PI - Math.PI / 2) * 0.6; // -0.6..0.6ish, worst mid-way
+      var volume = 10 + Math.round(mi * 0.9) + Math.round(rand() * 5);
+      var parts = mKey.split("-");
+      var daysInMonth = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10), 0).getDate();
+
+      for (var n = 0; n < volume; n++) {
+        var srcId = weightedPick(sourceWeights.map(function (x) { return { id: x.s, w: x.w }; })).id;
+        var src = SOURCES.filter(function (s) { return s.id === srcId; })[0];
+
+        // sentiment weighted by mood: more negative weight when mood is negative, vice versa
+        var base = [
+          { v: 2, w: 3 + Math.max(0, -mood) * 4 },
+          { v: 1, w: 4 },
+          { v: 0, w: 3 },
+          { v: -1, w: 3 + Math.max(0, mood) * 3 },
+          { v: -2, w: 1.5 + Math.max(0, mood) * 5 }
+        ];
+        var sentiment = weightedPick(base.map(function (b) { return { v: b.v, w: b.w }; })).v;
+
+        var facility = pick(FACILITIES);
+        var mentionsName = rand() < 0.42;
+        var name = mentionsName ? pick(NAMES) : null;
+        var template = pick(TEMPLATES[String(sentiment)]);
+        var text = template.replace("{facility}", facility);
+        if (text.indexOf("{name}") !== -1) {
+          if (!name) name = pick(NAMES);
+          text = text.replace(/\{name\}/g, name);
+        } else if (mentionsName) {
+          // still record the mention even if template has no slot, ~20% of time, to vary co-mention counts
+          if (rand() < 0.3) text += " (" + name + " was on shift.)";
+          else name = null;
+        }
+
+        var day = 1 + Math.floor(rand() * daysInMonth);
+        var date = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, day);
+
+        posts.push({
+          id: id++,
+          month: mKey,
+          date: date,
+          source: src.id,
+          sentiment: sentiment,
+          text: text,
+          name: name,
+          handle: "@" + pick(HANDLE_PREFIXES) + (10 + Math.floor(rand() * 89))
+        });
+      }
+    });
+    return posts;
+  })();
+
+  /* ---------- state ---------- */
+  var state = { range: 12, source: "all", sentiment: "all" };
+
+  var sourceSelect = document.getElementById("sourceSelect");
+  SOURCES.forEach(function (s) {
+    var opt = document.createElement("option");
+    opt.value = s.id; opt.textContent = s.label;
+    sourceSelect.appendChild(opt);
+  });
+
+  document.getElementById("rangeSelect").addEventListener("change", function (e) { state.range = parseInt(e.target.value, 10); render(); });
+  sourceSelect.addEventListener("change", function (e) { state.source = e.target.value; render(); });
+  document.getElementById("sentimentSelect").addEventListener("change", function (e) { state.sentiment = e.target.value; render(); });
+
+  document.querySelectorAll("[data-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var el = document.getElementById(btn.getAttribute("data-toggle"));
+      el.classList.toggle("hidden");
+      btn.textContent = el.classList.contains("hidden") ? "View as table" : "Hide table";
+    });
+  });
+
+  var themeToggle = document.getElementById("themeToggle");
+  themeToggle.addEventListener("click", function () {
+    var root = document.documentElement;
+    var current = root.getAttribute("data-theme");
+    if (current === "dark") { root.setAttribute("data-theme", "light"); }
+    else if (current === "light") { root.removeAttribute("data-theme"); }
+    else { root.setAttribute("data-theme", "dark"); }
+    render();
+  });
+
+  document.getElementById("updatedLabel").textContent =
+    "Sample data generated " + now.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+  /* ---------- filtering ---------- */
+  function isDark() {
+    var attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "dark") return true;
+    if (attr === "light") return false;
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+  function hex(src) { return isDark() ? src.hex.dark : src.hex.light; }
+  function cssVar(name) {
+    return getComputedStyle(document.querySelector(".viz-root")).getPropertyValue(name).trim();
+  }
+
+  function activeMonths() {
+    var n = state.range >= MONTHS.length ? MONTHS.length : state.range;
+    return MONTHS.slice(MONTHS.length - n);
+  }
+
+  function filteredPosts() {
+    var months = activeMonths();
+    var monthSet = {}; months.forEach(function (m) { monthSet[m] = true; });
+    return SAMPLE_POSTS.filter(function (p) {
+      if (!monthSet[p.month]) return false;
+      if (state.source !== "all" && p.source !== state.source) return false;
+      if (state.sentiment !== "all" && String(p.sentiment) !== state.sentiment) return false;
+      return true;
+    });
+  }
+
+  /* ---------- tooltip ---------- */
+  var tooltip = document.getElementById("tooltip");
+  function showTooltip(html, x, y) {
+    tooltip.innerHTML = "";
+    var wrap = document.createElement("div");
+    wrap.innerHTML = html; // built from trusted, locally-constructed strings only (see buildTooltipRows)
+    tooltip.appendChild(wrap);
+    tooltip.style.left = Math.min(x + 12, window.innerWidth - 240) + "px";
+    tooltip.style.top = Math.max(y - 12, 8) + "px";
+    tooltip.style.opacity = "1";
+  }
+  function hideTooltip() { tooltip.style.opacity = "0"; }
+
+  function tooltipRowsFromParts(title, rows) {
+    var frag = document.createElement("div");
+    var t = document.createElement("div"); t.className = "tt-value"; t.appendChild(document.createTextNode(title));
+    frag.appendChild(t);
+    rows.forEach(function (r) {
+      var row = document.createElement("div"); row.className = "tt-row";
+      var key = document.createElement("span"); key.className = "tt-key"; key.style.background = r.color;
+      row.appendChild(key);
+      row.appendChild(document.createTextNode(r.label + ": " + r.value));
+      frag.appendChild(row);
+    });
+    return frag.innerHTML;
+  }
+
+  /* ---------- monthly stacked bar chart ---------- */
+  function renderMonthlyChart() {
+    var months = activeMonths();
+    var posts = filteredPosts();
+    var activeSources = state.source === "all" ? SOURCES : SOURCES.filter(function (s) { return s.id === state.source; });
+
+    var byMonth = months.map(function (m) {
+      var row = { month: m, total: 0, bySource: {} };
+      activeSources.forEach(function (s) { row.bySource[s.id] = 0; });
+      posts.filter(function (p) { return p.month === m; }).forEach(function (p) {
+        if (row.bySource[p.source] === undefined) return;
+        row.bySource[p.source]++; row.total++;
+      });
+      return row;
+    });
+
+    var maxTotal = Math.max.apply(null, byMonth.map(function (r) { return r.total; }).concat([1]));
+    var niceMax = Math.ceil(maxTotal / 10) * 10 || 10;
+
+    var W = 1080, H = 300, padL = 40, padR = 10, padT = 20, padB = 34;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var bandW = innerW / months.length;
+    var barW = Math.min(24, bandW * 0.55);
+
+    var svgNs = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(svgNs, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("width", "100%");
+    svg.style.display = "block";
+
+    // gridlines + y ticks
+    var ticks = 4;
+    for (var t = 0; t <= ticks; t++) {
+      var val = Math.round((niceMax / ticks) * t);
+      var y = padT + innerH - (val / niceMax) * innerH;
+      var line = document.createElementNS(svgNs, "line");
+      line.setAttribute("x1", padL); line.setAttribute("x2", W - padR);
+      line.setAttribute("y1", y); line.setAttribute("y2", y);
+      line.setAttribute("stroke", "var(--gridline)"); line.setAttribute("stroke-width", "1");
+      svg.appendChild(line);
+      var label = document.createElementNS(svgNs, "text");
+      label.setAttribute("x", padL - 8); label.setAttribute("y", y + 3);
+      label.setAttribute("text-anchor", "end");
+      label.textContent = val.toLocaleString("en-GB");
+      svg.appendChild(label);
+    }
+
+    byMonth.forEach(function (row, i) {
+      var x = padL + i * bandW + (bandW - barW) / 2;
+      var yCursor = padT + innerH;
+      activeSources.forEach(function (s) {
+        var count = row.bySource[s.id] || 0;
+        if (count <= 0) return;
+        var segH = (count / niceMax) * innerH;
+        var y = yCursor - segH;
+        var rect = document.createElementNS(svgNs, "rect");
+        rect.setAttribute("x", x); rect.setAttribute("y", y);
+        rect.setAttribute("width", barW); rect.setAttribute("height", Math.max(segH - 2, 0));
+        rect.setAttribute("fill", s.color);
+        rect.setAttribute("rx", "2");
+        rect.setAttribute("class", "bar-seg");
+        rect.addEventListener("pointermove", function (ev) {
+          showTooltip(tooltipRowsFromParts(monthLabel(row.month), [{ color: s.color, label: s.label, value: count }]), ev.clientX, ev.clientY);
+        });
+        rect.addEventListener("pointerleave", hideTooltip);
+        svg.appendChild(rect);
+        yCursor = y - 2; // 2px surface gap between stacked segments
+      });
+
+      // month total direct label at the top of the stack
+      if (row.total > 0) {
+        var totalLabel = document.createElementNS(svgNs, "text");
+        totalLabel.setAttribute("x", x + barW / 2);
+        totalLabel.setAttribute("y", yCursor - 4);
+        totalLabel.setAttribute("text-anchor", "middle");
+        totalLabel.textContent = row.total;
+        svg.appendChild(totalLabel);
+      }
+
+      // x-axis month label (skip some if crowded)
+      var showLabel = months.length <= 13 || i % 2 === 0;
+      if (showLabel) {
+        var xLabel = document.createElementNS(svgNs, "text");
+        xLabel.setAttribute("x", x + barW / 2);
+        xLabel.setAttribute("y", padT + innerH + 16);
+        xLabel.setAttribute("text-anchor", "middle");
+        xLabel.textContent = monthLabel(row.month);
+        svg.appendChild(xLabel);
+      }
+    });
+
+    var baseline = document.createElementNS(svgNs, "line");
+    baseline.setAttribute("x1", padL); baseline.setAttribute("x2", W - padR);
+    baseline.setAttribute("y1", padT + innerH); baseline.setAttribute("y2", padT + innerH);
+    baseline.setAttribute("stroke", "var(--baseline)"); baseline.setAttribute("stroke-width", "1");
+    svg.appendChild(baseline);
+
+    var container = document.getElementById("chartMonthly");
+    container.innerHTML = "";
+    container.appendChild(svg);
+
+    // legend
+    var legend = document.getElementById("legendMonthly");
+    legend.innerHTML = "";
+    activeSources.forEach(function (s) {
+      var item = document.createElement("div"); item.className = "legend-item";
+      var sw = document.createElement("span"); sw.className = "legend-swatch"; sw.style.background = s.color;
+      item.appendChild(sw); item.appendChild(document.createTextNode(s.label));
+      legend.appendChild(item);
+    });
+
+    // table view
+    var tableWrap = document.getElementById("monthlyTable");
+    var table = document.createElement("table"); table.className = "data-table";
+    var thead = document.createElement("thead"); var trh = document.createElement("tr");
+    ["Month"].concat(activeSources.map(function (s) { return s.label; })).concat(["Total"]).forEach(function (h) {
+      var th = document.createElement("th"); th.textContent = h; trh.appendChild(th);
+    });
+    thead.appendChild(trh); table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    byMonth.forEach(function (row) {
+      var tr = document.createElement("tr");
+      var tdM = document.createElement("td"); tdM.textContent = monthLabel(row.month); tr.appendChild(tdM);
+      activeSources.forEach(function (s) {
+        var td = document.createElement("td"); td.className = "num"; td.textContent = row.bySource[s.id] || 0; tr.appendChild(td);
+      });
+      var tdT = document.createElement("td"); tdT.className = "num"; tdT.textContent = row.total; tr.appendChild(tdT);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    tableWrap.innerHTML = ""; tableWrap.appendChild(table);
+  }
+
+  /* ---------- net sentiment trend line ---------- */
+  function renderTrendChart() {
+    var months = activeMonths();
+    var posts = filteredPosts();
+
+    var byMonth = months.map(function (m) {
+      var ps = posts.filter(function (p) { return p.month === m; });
+      var avg = ps.length ? ps.reduce(function (s, p) { return s + p.sentiment; }, 0) / ps.length : 0;
+      return { month: m, avg: avg, n: ps.length };
+    });
+
+    var W = 1080, H = 220, padL = 34, padR = 10, padT = 16, padB = 30;
+    var innerW = W - padL - padR, innerH = H - padT - padB;
+    var bandW = innerW / Math.max(months.length - 1, 1);
+    var range = 2;
+
+    function yFor(v) { return padT + innerH / 2 - (v / range) * (innerH / 2); }
+
+    var svgNs = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(svgNs, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.setAttribute("width", "100%");
+    svg.style.display = "block";
+
+    // zero baseline + gridlines at +-1, +-2
+    [-2, -1, 0, 1, 2].forEach(function (v) {
+      var y = yFor(v);
+      var line = document.createElementNS(svgNs, "line");
+      line.setAttribute("x1", padL); line.setAttribute("x2", W - padR);
+      line.setAttribute("y1", y); line.setAttribute("y2", y);
+      line.setAttribute("stroke", v === 0 ? "var(--baseline)" : "var(--gridline)");
+      line.setAttribute("stroke-width", "1");
+      svg.appendChild(line);
+      var label = document.createElementNS(svgNs, "text");
+      label.setAttribute("x", padL - 6); label.setAttribute("y", y + 3);
+      label.setAttribute("text-anchor", "end");
+      label.textContent = (v > 0 ? "+" : "") + v;
+      svg.appendChild(label);
+    });
+
+    // build path, colored per-segment by sign (positive blue, negative red)
+    var points = byMonth.map(function (r, i) { return { x: padL + i * bandW, y: yFor(r.avg), v: r.avg, r: r }; });
+    for (var i = 0; i < points.length - 1; i++) {
+      var a = points[i], b = points[i + 1];
+      var seg = document.createElementNS(svgNs, "line");
+      seg.setAttribute("x1", a.x); seg.setAttribute("y1", a.y);
+      seg.setAttribute("x2", b.x); seg.setAttribute("y2", b.y);
+      var avgV = (a.v + b.v) / 2;
+      seg.setAttribute("stroke", avgV >= 0 ? "var(--pos)" : "var(--neg)");
+      seg.setAttribute("stroke-width", "2"); seg.setAttribute("stroke-linecap", "round");
+      svg.appendChild(seg);
+    }
+    points.forEach(function (p, i) {
+      var dot = document.createElementNS(svgNs, "circle");
+      dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y); dot.setAttribute("r", 4);
+      dot.setAttribute("fill", p.v >= 0 ? "var(--pos)" : "var(--neg)");
+      dot.setAttribute("stroke", "var(--surface-1)"); dot.setAttribute("stroke-width", "2");
+      dot.setAttribute("class", "bar-seg");
+      dot.addEventListener("pointermove", function (ev) {
+        showTooltip(tooltipRowsFromParts(monthLabel(p.r.month), [
+          { color: p.v >= 0 ? "var(--pos)" : "var(--neg)", label: "Avg sentiment", value: p.v.toFixed(2) },
+          { color: "var(--muted)", label: "Comments", value: p.r.n }
+        ]), ev.clientX, ev.clientY);
+      });
+      dot.addEventListener("pointerleave", hideTooltip);
+      svg.appendChild(dot);
+
+      var showLabel = months.length <= 13 || i % 2 === 0;
+      if (showLabel) {
+        var xLabel = document.createElementNS(svgNs, "text");
+        xLabel.setAttribute("x", p.x); xLabel.setAttribute("y", H - 8);
+        xLabel.setAttribute("text-anchor", "middle");
+        xLabel.textContent = monthLabel(byMonth[i].month);
+        svg.appendChild(xLabel);
+      }
+    });
+
+    var container = document.getElementById("chartTrend");
+    container.innerHTML = ""; container.appendChild(svg);
+
+    var tableWrap = document.getElementById("trendTable");
+    var table = document.createElement("table"); table.className = "data-table";
+    var thead = document.createElement("thead"); var trh = document.createElement("tr");
+    ["Month", "Avg sentiment", "Comments"].forEach(function (h) {
+      var th = document.createElement("th"); th.textContent = h; trh.appendChild(th);
+    });
+    thead.appendChild(trh); table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    byMonth.forEach(function (row) {
+      var tr = document.createElement("tr");
+      var tdM = document.createElement("td"); tdM.textContent = monthLabel(row.month); tr.appendChild(tdM);
+      var tdA = document.createElement("td"); tdA.className = "num"; tdA.textContent = row.avg.toFixed(2); tr.appendChild(tdA);
+      var tdN = document.createElement("td"); tdN.className = "num"; tdN.textContent = row.n; tr.appendChild(tdN);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    tableWrap.innerHTML = ""; tableWrap.appendChild(table);
+  }
+
+  /* ---------- sentiment distribution diverging bar ---------- */
+  function renderSentimentBar() {
+    var posts = filteredPosts();
+    var counts = { "2": 0, "1": 0, "0": 0, "-1": 0, "-2": 0 };
+    posts.forEach(function (p) { counts[String(p.sentiment)]++; });
+    var total = posts.length || 1;
+
+    var order = ["-2", "-1", "0", "1", "2"];
+    var colorFor = {
+      "-2": "var(--neg)", "-1": "color-mix(in srgb, var(--neg) 55%, var(--surface-1))",
+      "0": "var(--mid)",
+      "1": "color-mix(in srgb, var(--pos) 55%, var(--surface-1))", "2": "var(--pos)"
+    };
+
+    var bar = document.getElementById("sentBar");
+    bar.innerHTML = "";
+    order.forEach(function (k) {
+      var pct = (counts[k] / total) * 100;
+      if (pct <= 0) return;
+      var seg = document.createElement("div");
+      seg.style.width = pct + "%";
+      seg.style.background = colorFor[k];
+      seg.className = "bar-seg";
+      seg.addEventListener("pointermove", function (ev) {
+        showTooltip(tooltipRowsFromParts(SENT_LABELS[k], [{ color: colorFor[k], label: "Comments", value: counts[k] + " (" + pct.toFixed(0) + "%)" }]), ev.clientX, ev.clientY);
+      });
+      seg.addEventListener("pointerleave", hideTooltip);
+      bar.appendChild(seg);
+    });
+
+    var legend = document.getElementById("legendSent");
+    legend.innerHTML = "";
+    order.forEach(function (k) {
+      var item = document.createElement("div"); item.className = "legend-item";
+      var sw = document.createElement("span"); sw.className = "legend-swatch"; sw.style.background = colorFor[k];
+      item.appendChild(sw); item.appendChild(document.createTextNode(SENT_LABELS[k] + " (" + counts[k] + ")"));
+      legend.appendChild(item);
+    });
+  }
+
+  /* ---------- named individuals table ---------- */
+  function renderPeople() {
+    var posts = filteredPosts().filter(function (p) { return p.name; });
+    var byName = {};
+    posts.forEach(function (p) {
+      if (!byName[p.name]) byName[p.name] = { name: p.name, mentions: 0, pos: 0, neg: 0, neu: 0, latest: null };
+      var rec = byName[p.name];
+      rec.mentions++;
+      if (p.sentiment > 0) rec.pos++; else if (p.sentiment < 0) rec.neg++; else rec.neu++;
+      if (!rec.latest || p.date > rec.latest.date) rec.latest = p;
+    });
+    var rows = Object.keys(byName).map(function (k) { return byName[k]; }).sort(function (a, b) { return b.mentions - a.mentions; });
+
+    var grid = document.getElementById("peopleGrid");
+    grid.innerHTML = "";
+    var head = document.createElement("div"); head.className = "person-row person-head";
+    ["Name", "Mentions", "Sentiment split", "Most recent comment"].forEach(function (h) {
+      var d = document.createElement("div"); d.textContent = h; head.appendChild(d);
+    });
+    grid.appendChild(head);
+
+    if (rows.length === 0) {
+      var empty = document.createElement("div"); empty.className = "person-row";
+      empty.style.color = "var(--muted)"; empty.textContent = "No named mentions in this filter.";
+      grid.appendChild(empty);
+      return;
+    }
+
+    rows.slice(0, 10).forEach(function (r) {
+      var row = document.createElement("div"); row.className = "person-row";
+
+      var nameEl = document.createElement("div"); nameEl.className = "person-name"; nameEl.textContent = r.name;
+      row.appendChild(nameEl);
+
+      var mEl = document.createElement("div"); mEl.className = "person-mentions"; mEl.textContent = r.mentions;
+      row.appendChild(mEl);
+
+      var barWrap = document.createElement("div");
+      var mini = document.createElement("div"); mini.className = "sent-bar"; mini.style.height = "14px";
+      [{ v: r.pos, c: "var(--pos)" }, { v: r.neu, c: "var(--mid)" }, { v: r.neg, c: "var(--neg)" }].forEach(function (seg) {
+        if (seg.v <= 0) return;
+        var d = document.createElement("div"); d.style.width = (seg.v / r.mentions * 100) + "%"; d.style.background = seg.c;
+        mini.appendChild(d);
+      });
+      barWrap.appendChild(mini);
+      row.appendChild(barWrap);
+
+      var qEl = document.createElement("div"); qEl.className = "person-quote";
+      qEl.textContent = "“" + r.latest.text + "”";
+      row.appendChild(qEl);
+
+      grid.appendChild(row);
+    });
+  }
+
+  /* ---------- extreme quote cards ---------- */
+  function renderQuotes() {
+    var posts = filteredPosts();
+    var pos = posts.filter(function (p) { return p.sentiment === 2; }).sort(function (a, b) { return b.date - a.date; }).slice(0, 6);
+    var neg = posts.filter(function (p) { return p.sentiment === -2; }).sort(function (a, b) { return b.date - a.date; }).slice(0, 6);
+
+    function renderList(container, items, cls) {
+      container.innerHTML = "";
+      if (items.length === 0) {
+        var empty = document.createElement("div"); empty.style.color = "var(--muted)"; empty.style.fontSize = "0.82rem";
+        empty.textContent = "None in this filter.";
+        container.appendChild(empty);
+        return;
+      }
+      items.forEach(function (p) {
+        var card = document.createElement("div"); card.className = "quote-card " + cls;
+        var q = document.createElement("div"); q.className = "qtext"; q.textContent = "“" + p.text + "”";
+        card.appendChild(q);
+        var meta = document.createElement("div"); meta.className = "qmeta";
+        var src = SOURCES.filter(function (s) { return s.id === p.source; })[0];
+        [p.handle, src.label, p.date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })].forEach(function (t) {
+          var tag = document.createElement("span"); tag.className = "tag"; tag.textContent = t; meta.appendChild(tag);
+        });
+        if (p.name) { var nt = document.createElement("span"); nt.className = "tag"; nt.textContent = "Names: " + p.name; meta.appendChild(nt); }
+        card.appendChild(meta);
+        container.appendChild(card);
+      });
+    }
+    renderList(document.getElementById("posQuotes"), pos, "pos");
+    renderList(document.getElementById("negQuotes"), neg, "neg");
+  }
+
+  /* ---------- stat tiles ---------- */
+  function renderStats() {
+    var months = activeMonths();
+    var posts = filteredPosts();
+    var thisMonth = months[months.length - 1];
+    var prevMonth = months.length > 1 ? months[months.length - 2] : null;
+    var thisCount = posts.filter(function (p) { return p.month === thisMonth; }).length;
+    var prevCount = prevMonth ? posts.filter(function (p) { return p.month === prevMonth; }).length : null;
+
+    var avgSentiment = posts.length ? posts.reduce(function (s, p) { return s + p.sentiment; }, 0) / posts.length : 0;
+    var strongNeg = posts.filter(function (p) { return p.sentiment === -2; }).length;
+    var strongPos = posts.filter(function (p) { return p.sentiment === 2; }).length;
+    var namedCount = Object.keys(posts.reduce(function (acc, p) { if (p.name) acc[p.name] = true; return acc; }, {})).length;
+
+    var deltaHtml = "";
+    if (prevCount !== null) {
+      var diff = thisCount - prevCount;
+      var dir = diff > 0 ? "up" : diff < 0 ? "down" : "flat";
+      var arrow = diff > 0 ? "↑" : diff < 0 ? "↓" : "→";
+      deltaHtml = "<div class=\"delta " + dir + "\">" + arrow + " " + Math.abs(diff) + " vs previous month</div>";
+    }
+
+    var tiles = [
+      { label: "Total comments (range)", value: posts.length.toLocaleString("en-GB"), delta: deltaHtml },
+      { label: "Comments this month", value: thisCount.toLocaleString("en-GB"), delta: "" },
+      { label: "Average sentiment", value: (avgSentiment >= 0 ? "+" : "") + avgSentiment.toFixed(2), delta: "<div class=\"delta " + (avgSentiment >= 0 ? "up" : "down") + "\">" + strongPos + " strongly positive &middot; " + strongNeg + " strongly negative</div>" },
+      { label: "Named individuals mentioned", value: namedCount.toLocaleString("en-GB"), delta: "" }
+    ];
+
+    var row = document.getElementById("statRow");
+    row.innerHTML = "";
+    tiles.forEach(function (t) {
+      var tile = document.createElement("div"); tile.className = "stat-tile";
+      var l = document.createElement("div"); l.className = "label"; l.textContent = t.label;
+      var v = document.createElement("div"); v.className = "value"; v.textContent = t.value;
+      tile.appendChild(l); tile.appendChild(v);
+      if (t.delta) {
+        var dWrap = document.createElement("div");
+        dWrap.innerHTML = t.delta; // built entirely from local numbers/strings above, no external input
+        tile.appendChild(dWrap);
+      }
+      row.appendChild(tile);
+    });
+  }
+
+  /* ---------- render all ---------- */
+  function render() {
+    renderStats();
+    renderMonthlyChart();
+    renderTrendChart();
+    renderSentimentBar();
+    renderPeople();
+    renderQuotes();
+  }
+
+  render();
+  window.addEventListener("resize", function () { renderMonthlyChart(); renderTrendChart(); });
+})();
+</script>
+</body>
+</html>
